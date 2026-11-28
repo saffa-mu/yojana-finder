@@ -2,6 +2,8 @@
 
 **Speak in Hindi or English. Find the government schemes you likely qualify for.**
 
+**Live:** https://yojana-finder-omega.vercel.app · **Code:** https://github.com/saffa-mu/yojana-finder
+
 Yojana Finder is a voice-first web app for people in India who struggle with
 government portals: farmers, elders, women, migrant workers and low-income
 families. You describe your situation the way you would to a neighbour:
