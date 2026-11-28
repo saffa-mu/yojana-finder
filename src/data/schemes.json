@@ -1,0 +1,347 @@
+[
+  {
+    "id": "pm-kisan",
+    "category": "farming",
+    "shortName": { "en": "PM-KISAN", "hi": "पीएम किसान" },
+    "title": { "en": "₹6,000 a year for farmer families", "hi": "किसान परिवारों को साल में ₹6,000" },
+    "officialName": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "benefit": {
+      "en": "₹6,000 a year, paid into your bank account in three instalments of ₹2,000.",
+      "hi": "साल में ₹6,000, ₹2,000 की तीन किस्तों में सीधे बैंक खाते में।"
+    },
+    "money": { "kind": "annual", "amount": 6000 },
+    "rules": [
+      { "field": "occupation", "op": "in", "value": ["farmer"], "role": "key" },
+      { "field": "ownsLand", "op": "eq", "value": true, "role": "required" },
+      { "field": "incomeTaxPayer", "op": "eq", "value": true, "role": "exclusion" }
+    ],
+    "documents": [
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Land record (khatauni or jamabandi)", "hi": "ज़मीन के कागज़ (खतौनी या जमाबंदी)" },
+      { "en": "Bank passbook linked to Aadhaar", "hi": "आधार से जुड़ी बैंक पासबुक" },
+      { "en": "Mobile number", "hi": "मोबाइल नंबर" }
+    ],
+    "apply": {
+      "url": "https://pmkisan.gov.in",
+      "online": {
+        "en": "On pmkisan.gov.in choose “New Farmer Registration” and enter your land and bank details.",
+        "hi": "pmkisan.gov.in पर “New Farmer Registration” चुनें और ज़मीन व बैंक की जानकारी भरें।"
+      },
+      "offline": {
+        "en": "Common Service Centre (CSC), your patwari, or the block agriculture office.",
+        "hi": "जन सेवा केंद्र (CSC), पटवारी या ब्लॉक कृषि कार्यालय।"
+      }
+    }
+  },
+  {
+    "id": "pmfby",
+    "category": "crop",
+    "shortName": { "en": "Fasal Bima", "hi": "फसल बीमा" },
+    "title": { "en": "Low-cost insurance for your crops", "hi": "कम प्रीमियम पर फसल बीमा" },
+    "officialName": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "benefit": {
+      "en": "You pay at most 2% premium for kharif crops, 1.5% for rabi and 5% for commercial crops. The rest is paid by the government.",
+      "hi": "खरीफ़ फसल पर अधिकतम 2%, रबी पर 1.5% और व्यावसायिक फसलों पर 5% प्रीमियम। बाकी सरकार देती है।"
+    },
+    "money": null,
+    "rules": [{ "field": "occupation", "op": "in", "value": ["farmer"], "role": "key" }],
+    "documents": [
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Land record or tenancy agreement", "hi": "ज़मीन के कागज़ या बटाई का समझौता" },
+      { "en": "Sowing certificate", "hi": "बुवाई प्रमाण पत्र" },
+      { "en": "Bank passbook", "hi": "बैंक पासबुक" }
+    ],
+    "apply": {
+      "url": "https://pmfby.gov.in",
+      "online": {
+        "en": "Register on pmfby.gov.in before the cut-off date for the season.",
+        "hi": "मौसम की आख़िरी तारीख से पहले pmfby.gov.in पर पंजीकरण करें।"
+      },
+      "offline": {
+        "en": "Your bank branch, Common Service Centre (CSC) or an insurance agent.",
+        "hi": "अपनी बैंक शाखा, जन सेवा केंद्र (CSC) या बीमा एजेंट।"
+      }
+    }
+  },
+  {
+    "id": "kcc",
+    "category": "loan",
+    "shortName": { "en": "Kisan Credit Card", "hi": "किसान क्रेडिट कार्ड" },
+    "title": { "en": "Crop loan up to ₹3 lakh at about 4% interest", "hi": "₹3 लाख तक फसल लोन, लगभग 4% ब्याज पर" },
+    "officialName": "Kisan Credit Card (KCC)",
+    "benefit": {
+      "en": "Crop loans up to ₹3 lakh. With timely repayment the interest is effectively 4% a year.",
+      "hi": "₹3 लाख तक फसल लोन। समय पर चुकाने पर ब्याज असल में 4% सालाना।"
+    },
+    "money": { "kind": "loan", "amount": 300000 },
+    "rules": [{ "field": "occupation", "op": "in", "value": ["farmer"], "role": "key" }],
+    "documents": [
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Land record or tenancy proof", "hi": "ज़मीन के कागज़ या बटाई का सबूत" },
+      { "en": "Passport-size photo", "hi": "पासपोर्ट साइज़ फ़ोटो" }
+    ],
+    "apply": {
+      "url": "https://www.myscheme.gov.in/schemes/kcc",
+      "online": {
+        "en": "Read the official details on myScheme, then apply through your bank’s website.",
+        "hi": "myScheme पर आधिकारिक जानकारी देखें, फिर अपने बैंक की वेबसाइट से आवेदन करें।"
+      },
+      "offline": {
+        "en": "Any bank branch: ask for the Kisan Credit Card form.",
+        "hi": "किसी भी बैंक शाखा में किसान क्रेडिट कार्ड का फ़ॉर्म माँगें।"
+      }
+    }
+  },
+  {
+    "id": "vay-vandana",
+    "category": "health",
+    "shortName": { "en": "Ayushman Vay Vandana", "hi": "आयुष्मान वय वंदना" },
+    "title": { "en": "Free hospital treatment up to ₹5 lakh a year for age 70+", "hi": "70+ उम्र वालों का ₹5 लाख तक मुफ़्त इलाज हर साल" },
+    "officialName": "Ayushman Vay Vandana Card (AB PM-JAY, 70+)",
+    "benefit": {
+      "en": "Free treatment up to ₹5 lakh a year at empanelled hospitals, whatever the income.",
+      "hi": "सूचीबद्ध अस्पतालों में हर साल ₹5 लाख तक मुफ़्त इलाज, आय चाहे जो हो।"
+    },
+    "money": { "kind": "cover", "amount": 500000 },
+    "rules": [{ "field": "age", "op": "gte", "value": 70, "role": "key" }],
+    "documents": [{ "en": "Aadhaar card", "hi": "आधार कार्ड" }],
+    "apply": {
+      "url": "https://beneficiary.nha.gov.in",
+      "online": {
+        "en": "Enrol on beneficiary.nha.gov.in or the Ayushman app with Aadhaar.",
+        "hi": "beneficiary.nha.gov.in या आयुष्मान ऐप पर आधार से नामांकन करें।"
+      },
+      "offline": {
+        "en": "Any empanelled hospital’s Ayushman desk or a Common Service Centre (CSC).",
+        "hi": "किसी सूचीबद्ध अस्पताल का आयुष्मान काउंटर या जन सेवा केंद्र (CSC)।"
+      }
+    }
+  },
+  {
+    "id": "haryana-oas",
+    "category": "pension",
+    "shortName": { "en": "Old Age Samman Allowance", "hi": "बुढ़ापा सम्मान भत्ता" },
+    "title": { "en": "₹3,200 a month pension for Haryana residents aged 60+", "hi": "हरियाणा के 60+ उम्र वालों को ₹3,200 महीना पेंशन" },
+    "officialName": "Haryana Old Age Samman Allowance",
+    "benefit": {
+      "en": "₹3,200 every month, paid into your bank account.",
+      "hi": "हर महीने ₹3,200, सीधे बैंक खाते में।"
+    },
+    "money": { "kind": "annual", "amount": 38400 },
+    "rules": [
+      { "field": "state", "op": "eq", "value": "Haryana", "role": "key" },
+      { "field": "age", "op": "gte", "value": 60, "role": "key" },
+      { "field": "monthlyIncome", "op": "lte", "value": 25000, "role": "required", "display": "year" }
+    ],
+    "documents": [
+      { "en": "Family ID (Parivar Pehchan Patra)", "hi": "परिवार पहचान पत्र (फ़ैमिली आईडी)" },
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Bank passbook", "hi": "बैंक पासबुक" }
+    ],
+    "apply": {
+      "url": "https://saralharyana.gov.in",
+      "online": {
+        "en": "Apply on saralharyana.gov.in with your Family ID.",
+        "hi": "saralharyana.gov.in पर फ़ैमिली आईडी से आवेदन करें।"
+      },
+      "offline": {
+        "en": "Antyodaya Saral Kendra, a Common Service Centre (CSC) or the District Social Welfare Office.",
+        "hi": "अंत्योदय सरल केंद्र, जन सेवा केंद्र (CSC) या ज़िला समाज कल्याण कार्यालय।"
+      }
+    }
+  },
+  {
+    "id": "pm-sym",
+    "category": "pension",
+    "shortName": { "en": "Shram Yogi Maandhan", "hi": "श्रम योगी मानधन" },
+    "title": { "en": "₹3,000 a month pension after 60 for workers", "hi": "मज़दूरों को 60 के बाद ₹3,000 महीना पेंशन" },
+    "officialName": "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+    "benefit": {
+      "en": "₹3,000 a month pension after age 60. You pay ₹55 to ₹200 a month and the government adds the same amount.",
+      "hi": "60 साल के बाद ₹3,000 महीना पेंशन। आप ₹55 से ₹200 महीना जमा करते हैं, उतना ही सरकार जोड़ती है।"
+    },
+    "money": { "kind": "pension", "amount": 3000 },
+    "rules": [
+      { "field": "occupation", "op": "in", "value": ["construction", "unorganised"], "role": "key" },
+      { "field": "age", "op": "between", "value": [18, 40], "role": "required" },
+      { "field": "monthlyIncome", "op": "lte", "value": 15000, "role": "required" },
+      { "field": "inEpfOrEsic", "op": "eq", "value": true, "role": "exclusion" },
+      { "field": "incomeTaxPayer", "op": "eq", "value": true, "role": "exclusion" }
+    ],
+    "documents": [
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Savings or Jan Dhan bank account with IFSC", "hi": "IFSC के साथ बचत या जन धन बैंक खाता" },
+      { "en": "Mobile number", "hi": "मोबाइल नंबर" }
+    ],
+    "apply": {
+      "url": "https://maandhan.in",
+      "online": {
+        "en": "Self-enrol on maandhan.in with Aadhaar and your bank account.",
+        "hi": "maandhan.in पर आधार और बैंक खाते से ख़ुद नामांकन करें।"
+      },
+      "offline": {
+        "en": "Any Common Service Centre (CSC). Enrolment is free.",
+        "hi": "किसी भी जन सेवा केंद्र (CSC) पर। नामांकन मुफ़्त है।"
+      }
+    }
+  },
+  {
+    "id": "e-shram",
+    "category": "work",
+    "shortName": { "en": "e-Shram card", "hi": "ई-श्रम कार्ड" },
+    "title": { "en": "Free e-Shram card for unorganised workers", "hi": "असंगठित मज़दूरों के लिए मुफ़्त ई-श्रम कार्ड" },
+    "officialName": "e-Shram (National Database of Unorganised Workers)",
+    "benefit": {
+      "en": "Free registration and a card with a lifelong number that links you to worker welfare schemes.",
+      "hi": "मुफ़्त पंजीकरण और जीवनभर का नंबर वाला कार्ड, जो मज़दूर कल्याण योजनाओं से जोड़ता है।"
+    },
+    "money": null,
+    "rules": [
+      { "field": "occupation", "op": "in", "value": ["construction", "unorganised"], "role": "key" },
+      { "field": "age", "op": "between", "value": [16, 59], "role": "required" },
+      { "field": "inEpfOrEsic", "op": "eq", "value": true, "role": "exclusion" },
+      { "field": "incomeTaxPayer", "op": "eq", "value": true, "role": "exclusion" }
+    ],
+    "documents": [
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Mobile number linked to Aadhaar", "hi": "आधार से जुड़ा मोबाइल नंबर" },
+      { "en": "Bank account details", "hi": "बैंक खाते की जानकारी" }
+    ],
+    "apply": {
+      "url": "https://eshram.gov.in",
+      "online": {
+        "en": "Register yourself on eshram.gov.in with an Aadhaar-linked mobile number.",
+        "hi": "eshram.gov.in पर आधार से जुड़े मोबाइल नंबर से ख़ुद पंजीकरण करें।"
+      },
+      "offline": {
+        "en": "Any Common Service Centre (CSC). Registration is free.",
+        "hi": "किसी भी जन सेवा केंद्र (CSC) पर। पंजीकरण मुफ़्त है।"
+      }
+    }
+  },
+  {
+    "id": "pmsby",
+    "category": "insurance",
+    "shortName": { "en": "Suraksha Bima", "hi": "सुरक्षा बीमा" },
+    "title": { "en": "₹2 lakh accident cover for ₹20 a year", "hi": "₹20 सालाना में ₹2 लाख दुर्घटना बीमा" },
+    "officialName": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+    "benefit": {
+      "en": "₹2 lakh accident cover for ₹20 a year, auto-debited from your bank account.",
+      "hi": "₹20 सालाना में ₹2 लाख का दुर्घटना बीमा, बैंक खाते से अपने-आप कटता है।"
+    },
+    "money": { "kind": "cover", "amount": 200000 },
+    "rules": [{ "field": "age", "op": "between", "value": [18, 70], "role": "required" }],
+    "documents": [
+      { "en": "Savings bank account", "hi": "बचत बैंक खाता" },
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" }
+    ],
+    "apply": {
+      "url": "https://jansuraksha.gov.in",
+      "online": {
+        "en": "Enrol through your bank’s net banking or jansuraksha.gov.in.",
+        "hi": "अपने बैंक की नेट बैंकिंग या jansuraksha.gov.in से जुड़ें।"
+      },
+      "offline": {
+        "en": "Your bank branch or a bank mitra.",
+        "hi": "अपनी बैंक शाखा या बैंक मित्र।"
+      }
+    }
+  },
+  {
+    "id": "pmjjby",
+    "category": "insurance",
+    "shortName": { "en": "Jeevan Jyoti Bima", "hi": "जीवन ज्योति बीमा" },
+    "title": { "en": "₹2 lakh life cover for ₹436 a year", "hi": "₹436 सालाना में ₹2 लाख जीवन बीमा" },
+    "officialName": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+    "benefit": {
+      "en": "₹2 lakh life cover for your family for ₹436 a year.",
+      "hi": "₹436 सालाना में परिवार के लिए ₹2 लाख का जीवन बीमा।"
+    },
+    "money": { "kind": "cover", "amount": 200000 },
+    "rules": [{ "field": "age", "op": "between", "value": [18, 50], "role": "required" }],
+    "documents": [
+      { "en": "Savings bank account", "hi": "बचत बैंक खाता" },
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" }
+    ],
+    "apply": {
+      "url": "https://jansuraksha.gov.in",
+      "online": {
+        "en": "Enrol through your bank’s net banking or jansuraksha.gov.in.",
+        "hi": "अपने बैंक की नेट बैंकिंग या jansuraksha.gov.in से जुड़ें।"
+      },
+      "offline": {
+        "en": "Your bank branch or a bank mitra.",
+        "hi": "अपनी बैंक शाखा या बैंक मित्र।"
+      }
+    }
+  },
+  {
+    "id": "pmmvy",
+    "category": "mother",
+    "shortName": { "en": "Matru Vandana", "hi": "मातृ वंदना" },
+    "title": { "en": "₹5,000 for mothers expecting their first child", "hi": "पहले बच्चे पर माँ को ₹5,000" },
+    "officialName": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+    "benefit": {
+      "en": "₹5,000 for the first child. ₹6,000 if the second child is a girl.",
+      "hi": "पहले बच्चे पर ₹5,000। दूसरी संतान बेटी हो तो ₹6,000।"
+    },
+    "money": { "kind": "oneTime", "amount": 5000 },
+    "rules": [
+      { "field": "pregnant", "op": "eq", "value": true, "role": "key" },
+      {
+        "field": "childNumber",
+        "op": "lte",
+        "value": 2,
+        "role": "required",
+        "label": { "en": "First child, or second child if she is a girl", "hi": "पहला बच्चा, या दूसरी संतान अगर बेटी हो" }
+      }
+    ],
+    "documents": [
+      { "en": "Aadhaar card", "hi": "आधार कार्ड" },
+      { "en": "Mother and Child Protection (MCP) card", "hi": "माँ और बच्चे का सुरक्षा कार्ड (MCP कार्ड)" },
+      { "en": "Bank or post office account", "hi": "बैंक या डाकघर खाता" }
+    ],
+    "apply": {
+      "url": "https://pmmvy.wcd.gov.in",
+      "online": {
+        "en": "Apply on pmmvy.wcd.gov.in after registering the pregnancy.",
+        "hi": "गर्भावस्था का पंजीकरण कराने के बाद pmmvy.wcd.gov.in पर आवेदन करें।"
+      },
+      "offline": {
+        "en": "Your Anganwadi centre or ASHA worker.",
+        "hi": "अपना आंगनवाड़ी केंद्र या आशा दीदी।"
+      }
+    }
+  },
+  {
+    "id": "onorc",
+    "category": "food",
+    "shortName": { "en": "One Nation One Ration Card", "hi": "एक देश एक राशन कार्ड" },
+    "title": { "en": "Collect your ration in any state", "hi": "किसी भी राज्य में अपना राशन लें" },
+    "officialName": "One Nation One Ration Card (ONORC)",
+    "benefit": {
+      "en": "Use your existing ration card at any ration shop in India. Your family back home can still use it too.",
+      "hi": "अपने मौजूदा राशन कार्ड से भारत की किसी भी राशन दुकान से राशन लें। घर पर परिवार भी उसी कार्ड से ले सकता है।"
+    },
+    "money": null,
+    "rules": [
+      { "field": "migrant", "op": "eq", "value": true, "role": "key" },
+      { "field": "hasRationCard", "op": "eq", "value": true, "role": "required" }
+    ],
+    "documents": [
+      { "en": "Ration card (NFSA)", "hi": "राशन कार्ड (NFSA)" },
+      { "en": "Aadhaar card linked to the ration card", "hi": "राशन कार्ड से जुड़ा आधार कार्ड" }
+    ],
+    "apply": {
+      "url": "https://nfsa.gov.in",
+      "online": {
+        "en": "No form needed. Check details on nfsa.gov.in or the Mera Ration app.",
+        "hi": "कोई फ़ॉर्म नहीं। nfsa.gov.in या मेरा राशन ऐप पर जानकारी देखें।"
+      },
+      "offline": {
+        "en": "Go to the nearest ration shop and verify with your fingerprint.",
+        "hi": "पास की राशन दुकान पर जाएँ और अंगूठा लगाकर पहचान दें।"
+      }
+    }
+  }
+]

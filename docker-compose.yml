@@ -1,0 +1,18 @@
+# One command to run Yojana Finder:  docker compose up --build
+# Then open http://localhost:3000
+# No API keys and no .env file are needed.
+services:
+  web:
+    build: .
+    image: yojana-finder:latest
+    container_name: yojana-finder
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    # Hardening: read-only filesystem, no privilege escalation.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    security_opt:
+      - no-new-privileges:true

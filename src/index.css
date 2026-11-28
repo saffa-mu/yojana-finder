@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+/*
+ * Palette from the brief. Indigo carries structure, turmeric is reserved
+ * for the mic and highlights, green and amber only ever mean
+ * "likely eligible" and "check one thing".
+ */
+@theme {
+  --font-sans: 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
+
+  --color-brand: #23306b;
+  --color-brand-soft: #e9ecf6;
+  --color-turmeric: #e8a317;
+  --color-turmeric-soft: #fdf3de;
+  --color-paper: #f6f7fb;
+  --color-ink: #1b1e2b;
+  --color-muted: #535a70;
+  --color-line: #d9dde8;
+  /* Brief colours for rules, dots and icons; the -ink shades carry small text at ≥ 4.5:1. */
+  --color-leaf: #1f8a5b;
+  --color-leaf-ink: #18704a;
+  --color-leaf-soft: #e6f3ec;
+  --color-amber: #b86e00;
+  --color-amber-ink: #8a5200;
+  --color-amber-soft: #fbf0dd;
+
+  --animate-mic-ring: mic-ring 1.8s ease-out infinite;
+
+  @keyframes mic-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: #e8ebf3;
+  }
+  body {
+    @apply bg-paper font-sans text-lg text-ink antialiased;
+    line-height: 1.55;
+  }
+  /* One clear focus style everywhere, 3:1 against paper and white. */
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .on-brand :focus-visible {
+    outline-color: var(--color-turmeric);
+  }
+  button,
+  [role='button'],
+  a,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+  dialog::backdrop {
+    background: rgb(27 30 43 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
