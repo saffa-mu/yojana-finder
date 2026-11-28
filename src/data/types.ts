@@ -95,6 +95,8 @@ export interface Scheme {
   category: SchemeCategory
   shortName: Bilingual
   title: Bilingual
+  /** The benefit in two or three words, shown as a badge ("₹6,000 / year"). */
+  highlight: Bilingual
   officialName: string
   benefit: Bilingual
   money: Money | null

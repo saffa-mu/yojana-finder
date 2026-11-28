@@ -25,6 +25,27 @@
   --color-amber-soft: #fbf0dd;
 
   --animate-mic-ring: mic-ring 1.8s ease-out infinite;
+  --animate-wave: wave 0.9s ease-in-out infinite;
+
+  @keyframes wave {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
 
   @keyframes mic-ring {
     0% {
@@ -41,7 +62,13 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    background: #e8ebf3;
+    background: var(--color-paper);
+  }
+  @media (min-width: 1024px) {
+    html,
+    body {
+      background: #eceef6;
+    }
   }
   body {
     @apply bg-paper font-sans text-lg text-ink antialiased;

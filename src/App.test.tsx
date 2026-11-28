@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { StoreProvider, initialState, loadState } from './state/store'
+import { scoreVoice } from './voice/speech'
 
 function renderApp() {
   return render(
@@ -63,7 +64,7 @@ describe('talk flow', () => {
     const user = userEvent.setup()
     renderApp()
     await user.click(screen.getByRole('button', { name: /मैं पहली बार माँ बनने वाली हूँ/ }))
-    await user.click(screen.getByRole('button', { name: 'English' }))
+    await user.click(screen.getByRole('button', { name: 'Switch to English' }))
     expect(screen.getByText(/I understood: Woman, Pregnant, Child: First/)).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
   })
@@ -90,6 +91,36 @@ describe('applications tracker', () => {
     expect(screen.getByLabelText('रेफ़रेंस नंबर (वैकल्पिक)')).toHaveValue('ab-12script')
     await user.click(screen.getByRole('button', { name: '“जांच” पर ले जाएं' }))
     expect(screen.getByRole('button', { name: '“मंज़ूर” पर ले जाएं' })).toBeInTheDocument()
+  })
+})
+
+describe('voice choice', () => {
+  it('prefers a natural female voice in the right language', () => {
+    const voices = [
+      { name: 'Microsoft Hemant - Hindi (India)', lang: 'hi-IN' },
+      { name: 'Microsoft Swara Online (Natural) - Hindi (India)', lang: 'hi-IN' },
+      { name: 'Google US English', lang: 'en-US' },
+      { name: 'Microsoft Kalpana - Hindi (India)', lang: 'hi-IN' },
+    ]
+    const best = [...voices].sort((a, b) => scoreVoice(b, 'hi') - scoreVoice(a, 'hi'))
+    expect(best.map((v) => v.name.split(' ')[1])).toEqual(['Swara', 'Kalpana', 'Hemant', 'US'])
+    expect(scoreVoice(voices[2], 'hi')).toBeLessThan(0) // wrong language never chosen
+    expect(scoreVoice({ name: 'Microsoft Neerja Online (Natural) - English (India)', lang: 'en-IN' }, 'en')).toBeGreaterThan(
+      scoreVoice({ name: 'Microsoft Ravi - English (India)', lang: 'en-IN' }, 'en'),
+    )
+  })
+})
+
+describe('settings', () => {
+  it('deletes everything stored about the person', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: /मैं हरियाणा का किसान हूँ/ }))
+    await user.click(screen.getByRole('button', { name: 'आवाज़ की सेटिंग' }))
+    await user.click(screen.getByRole('button', { name: 'मेरी जानकारी मिटाएं' }))
+    expect(screen.queryByText(/आपकी उम्र कितनी है/)).not.toBeInTheDocument()
+    expect(screen.getByText('आपकी जानकारी मिटा दी गई')).toBeInTheDocument()
+    expect(localStorage.getItem('yojana-finder:v1')).not.toContain('Haryana')
   })
 })
 

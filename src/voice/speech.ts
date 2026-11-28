@@ -164,9 +164,65 @@ export function useSpeaking(): boolean {
   )
 }
 
+// ── Choosing a friendly voice ──────────────────────────────────────────────
+
+/** Known female voices across Chrome, Edge, Android, macOS and Windows. */
+const FEMALE = /(swara|neerja|kalpana|heera|lekha|veena|aditi|raveena|kajal|sangeeta|ananya|female|zira|samantha|aria|jenny|sonia|libby|google हिन्दी|google hindi|google uk english female|google us english)/i
+const MALE = /(hemant|ravi|prabhat|madhur|rishi|aarav|kunal|david|mark|guy|ryan|daniel|george|\bmale)/i
+const NATURAL = /(natural|neural|online|enhanced|premium|google)/i
+
+/** Higher is better: right language, female, natural-sounding. */
+export function scoreVoice(v: Pick<SpeechSynthesisVoice, 'name' | 'lang'>, lang: Lang): number {
+  const vl = v.lang.replace('_', '-').toLowerCase()
+  let score = 0
+  if (vl === LOCALE[lang].toLowerCase()) score += 100
+  else if (vl.startsWith(lang)) score += 60
+  else return -1000
+  if (FEMALE.test(v.name)) score += 40
+  if (MALE.test(v.name)) score -= 60
+  if (NATURAL.test(v.name)) score += 20
+  return score
+}
+
+export interface VoiceSettings {
+  /** voiceURI chosen per language; empty means "best available". */
+  voice: Partial<Record<Lang, string>>
+  rate: 'slow' | 'normal'
+}
+
+let settings: VoiceSettings = { voice: {}, rate: 'normal' }
+export function configureVoice(next: VoiceSettings) {
+  settings = next
+}
+
+const RATE = { slow: 0.8, normal: 0.95 }
+
+/** Voices for a language, best first. */
+export function voicesFor(lang: Lang): SpeechSynthesisVoice[] {
+  if (!synthesisSupported()) return []
+  return window.speechSynthesis
+    .getVoices()
+    .filter((v) => scoreVoice(v, lang) > -1000)
+    .sort((a, b) => scoreVoice(b, lang) - scoreVoice(a, lang))
+}
+
 function pickVoice(lang: Lang): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices()
-  return voices.find((v) => v.lang === LOCALE[lang]) ?? voices.find((v) => v.lang.replace('_', '-').startsWith(lang))
+  const list = voicesFor(lang)
+  const chosen = settings.voice[lang]
+  return (chosen && list.find((v) => v.voiceURI === chosen)) || list[0]
+}
+
+/** Re-renders when the browser finishes loading its voice list (it loads lazily). */
+export function useVoices(lang: Lang): SpeechSynthesisVoice[] {
+  const [list, setList] = useState<SpeechSynthesisVoice[]>(() => voicesFor(lang))
+  useEffect(() => {
+    if (!synthesisSupported()) return
+    const update = () => setList(voicesFor(lang))
+    update()
+    window.speechSynthesis.addEventListener('voiceschanged', update)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', update)
+  }, [lang])
+  return list
 }
 
 /** Split long text into sentence chunks; some engines cut off long utterances. */
@@ -208,7 +264,8 @@ export function speak(text: string, lang: Lang, onDone?: () => void): void {
     const u = new SpeechSynthesisUtterance(part)
     u.lang = LOCALE[lang]
     if (voice) u.voice = voice
-    u.rate = 0.95
+    u.rate = RATE[settings.rate]
+    u.pitch = 1.05 // a touch brighter and warmer
     if (i === parts.length - 1) {
       u.onend = done
       u.onerror = done
@@ -216,8 +273,8 @@ export function speak(text: string, lang: Lang, onDone?: () => void): void {
     synth.speak(u)
   })
   setSpeaking(true)
-  // Safety net: about 90 ms per character plus slack.
-  endTimer = setTimeout(done, 1500 + text.length * 90)
+  // Safety net: about 90 ms per character (more when slow) plus slack.
+  endTimer = setTimeout(done, 1500 + text.length * (settings.rate === 'slow' ? 115 : 90))
 }
 
 export function stopSpeaking(): void {

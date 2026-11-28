@@ -4,7 +4,8 @@
  * Read aloud / Save / Share on WhatsApp / I have applied.
  */
 import { ArrowLeft, Bookmark, BookmarkCheck, CircleCheck, CircleHelp, CircleX, Dot, ExternalLink, Info, MapPin, MessageCircle, Volume2 } from 'lucide-react'
-import { Button, CategoryIcon, LinkButton, Section, TrustNote } from '../components/ui'
+import { CATEGORY_TONE, CategoryGlyph } from '../components/icons'
+import { Button, LinkButton, Section, TrustNote } from '../components/ui'
 import type { RuleResult } from '../data/types'
 import { evaluateScheme, getScheme } from '../engine/eligibility'
 import { ruleLabel, shareText } from '../i18n'
@@ -38,7 +39,7 @@ function RuleLine({ result, known }: { result: RuleResult; known: boolean }) {
 }
 
 export function SchemeDetail({ id }: { id: string }) {
-  const { state, t, toggleSave, toggleDoc, apply } = useStore()
+  const { state, t, toggleSave, toggleDoc, apply, notify } = useStore()
   const { lang } = state
   const scheme = getScheme(id)
 
@@ -87,13 +88,18 @@ export function SchemeDetail({ id }: { id: string }) {
           {t.back}
         </a>
 
-        <header className="mt-1 flex items-start gap-3">
-          <CategoryIcon category={scheme.category} size="lg" />
-          <div className="min-w-0">
-            <h1 className="text-[26px] font-bold leading-tight">{scheme.title[lang]}</h1>
-            <p className="mt-1 text-base text-muted">{scheme.officialName}</p>
-            {status && <p className={`mt-2 inline-block rounded-full px-3 py-1 text-base font-semibold ${status.cls}`}>{status.text}</p>}
+        <header className="mt-1 rounded-3xl p-5" style={{ backgroundColor: CATEGORY_TONE[scheme.category].tile }}>
+          <div className="flex items-start justify-between gap-3">
+            <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-white/70">
+              <CategoryGlyph category={scheme.category} className="size-14" />
+            </span>
+            {status && <p className={`rounded-full px-3 py-1 text-base font-semibold ${status.cls}`}>{status.text}</p>}
           </div>
+          <h1 className="mt-4 text-[26px] font-bold leading-tight">{scheme.title[lang]}</h1>
+          <p className="mt-1 text-base text-ink/75">{scheme.officialName}</p>
+          <p className="mt-3">
+            <span className="inline-flex rounded-full bg-white px-4 py-1.5 text-xl font-bold text-ink">{scheme.highlight[lang]}</span>
+          </p>
         </header>
 
         <div className="mt-5 grid grid-cols-2 gap-2">
@@ -101,7 +107,15 @@ export function SchemeDetail({ id }: { id: string }) {
             <Volume2 aria-hidden="true" className="size-5" />
             {t.readAloud}
           </Button>
-          <Button variant="secondary" onClick={() => toggleSave(scheme.id)} aria-pressed={isSaved} className="text-base">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              toggleSave(scheme.id)
+              notify(isSaved ? t.unsaved : t.saved)
+            }}
+            aria-pressed={isSaved}
+            className="text-base"
+          >
             {isSaved ? <BookmarkCheck aria-hidden="true" className="size-5" /> : <Bookmark aria-hidden="true" className="size-5" />}
             {isSaved ? t.saved : t.save}
           </Button>
@@ -178,6 +192,7 @@ export function SchemeDetail({ id }: { id: string }) {
               className="w-full"
               onClick={() => {
                 apply(scheme.id)
+                notify(t.appliedToast)
                 navigate({ name: 'applications' })
               }}
             >

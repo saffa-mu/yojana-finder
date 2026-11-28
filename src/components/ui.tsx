@@ -1,33 +1,39 @@
 /** Small shared building blocks. Every interactive element is at least 56px tall. */
 import type { ComponentProps, ReactNode } from 'react'
-import { Baby, HandCoins, HardHat, HeartPulse, Landmark, ShieldCheck, ShoppingBasket, Sprout, Wheat, type LucideIcon } from 'lucide-react'
 import type { SchemeCategory } from '../data/types'
 import { CATEGORY_LABEL } from '../i18n'
 import { useStore } from '../state/store'
+import { CATEGORY_TONE, CategoryGlyph } from './icons'
 
-const ICONS: Record<SchemeCategory, LucideIcon> = {
-  farming: Sprout,
-  crop: Wheat,
-  loan: Landmark,
-  health: HeartPulse,
-  pension: HandCoins,
-  work: HardHat,
-  insurance: ShieldCheck,
-  mother: Baby,
-  food: ShoppingBasket,
+const SIZES = {
+  md: { box: 'size-12 rounded-2xl', glyph: 'size-8' },
+  lg: { box: 'size-16 rounded-[20px]', glyph: 'size-11' },
+  xl: { box: 'size-20 rounded-3xl', glyph: 'size-14' },
 }
 
-export function CategoryIcon({ category, size = 'md' }: { category: SchemeCategory; size?: 'md' | 'lg' }) {
+export function CategoryIcon({ category, size = 'md' }: { category: SchemeCategory; size?: keyof typeof SIZES }) {
   const { state } = useStore()
-  const Icon = ICONS[category]
-  const box = size === 'lg' ? 'size-14 rounded-2xl' : 'size-11 rounded-xl'
+  const s = SIZES[size]
   return (
     <span
-      className={`${box} grid shrink-0 place-items-center bg-brand-soft text-brand`}
+      className={`${s.box} grid shrink-0 place-items-center`}
+      style={{ backgroundColor: CATEGORY_TONE[category].tile }}
       role="img"
       aria-label={CATEGORY_LABEL[category][state.lang]}
     >
-      <Icon aria-hidden="true" className={size === 'lg' ? 'size-7' : 'size-6'} strokeWidth={1.75} />
+      <CategoryGlyph category={category} className={s.glyph} />
+    </span>
+  )
+}
+
+/** The benefit at a glance ("₹6,000 / year"), tinted with the category colour. */
+export function BenefitBadge({ category, text, size = 'md' }: { category: SchemeCategory; text: string; size?: 'md' | 'lg' }) {
+  return (
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-full font-bold text-ink ${size === 'lg' ? 'px-4 py-1.5 text-xl' : 'px-3 py-0.5 text-base'}`}
+      style={{ backgroundColor: CATEGORY_TONE[category].tile, boxShadow: `inset 0 0 0 1.5px ${CATEGORY_TONE[category].accent}55` }}
+    >
+      {text}
     </span>
   )
 }

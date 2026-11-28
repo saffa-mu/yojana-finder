@@ -85,6 +85,14 @@ at any time: the whole conversation re-renders in the new language.
 | **Scheme detail** | Eligibility marked against what you said, a tickable documents checklist, how to apply online (official link) and in person (CSC, bank, Anganwadi, panchayat), Read aloud, Save, Share on WhatsApp. |
 | **Applications** | Mark a scheme as applied, add a reference number, move it along Applied → Verification → Approved → Paid. Clearly labelled as a demo tracker. Saved schemes appear here too. |
 | **Call mode** | Hands-free loop that simulates the phone-call channel: it speaks, listens, understands and speaks again until you say “bye”. |
+| **Voice and privacy** | Sahayika reads answers in a warm female voice, chosen automatically (Google हिन्दी, Microsoft Swara or Kalpana for Hindi; Neerja or Heera for Indian English). Pick another voice, slow it down for elders, hear a sample, or delete everything stored on the device. |
+
+**Also:**
+
+* **Works offline** after the first visit (service worker caches only the app's own files) and can be installed to the home screen.
+* **Illustrated icons**: every scheme category has its own two-tone drawing, so people who cannot read the title still recognise farming, health or mother and child.
+* **Benefit at a glance**: each scheme shows its money or cover as a badge (₹6,000 / साल, ₹2 लाख कवर).
+* **On a laptop**, the app sits in a phone frame beside a short explanation of the product, for judges, NGO staff and CSC operators.
 
 ---
 
@@ -169,7 +177,7 @@ confirm on the official portal before applying.
 
 ## Trust, privacy and security
 
-* **No personal data leaves the device.** There is no server. Conversation, saved schemes, document ticks and the tracker live in `localStorage` and can be cleared with *Start over*.
+* **No personal data leaves the device.** There is no server. Conversation, saved schemes, document ticks and the tracker live in `localStorage`. *Start over* clears the conversation; *Delete my data* (voice settings) clears everything.
 * **Never asks for Aadhaar, OTP or bank details.** If someone says something that looks like an Aadhaar number, account number or OTP, the app warns them and masks it (`••••`) before it is shown or stored.
 * **Official links only.** Scheme links are validated at start-up and in tests: `https://` and a `.gov.in` host (plus `maandhan.in`). External links use `rel="noopener noreferrer"`.
 * **Strict Content Security Policy** (`default-src 'self'`, no inline scripts, no third-party requests), `X-Frame-Options: DENY`, `nosniff`, a tight `Permissions-Policy` (microphone only for this site). Same headers in [`nginx/security-headers.conf`](nginx/security-headers.conf) and [`vercel.json`](vercel.json).
@@ -196,7 +204,7 @@ npm run check     # typecheck + lint + tests + production build
 npm test          # tests only
 ```
 
-**43 automated tests** (Vitest + Testing Library):
+**45 automated tests** (Vitest + Testing Library):
 
 * All four demo scenarios in Devanagari Hindi, Hinglish and English, end to end through the conversation engine.
 * Parser edge cases: negation (“ration card nahi hai”), durations not read as ages (“5 saal se”), number words, Indian number formats.
@@ -204,7 +212,8 @@ npm test          # tests only
 * Follow-up policy: maximum three questions, no repeats, re-ask once.
 * Privacy: Aadhaar and OTP masking in the UI and in storage.
 * Catalogue integrity: every link official, every text in both languages.
-* UI flows in jsdom (no speech API, which proves the typing fallback): example → follow-up → results → detail, language switch, tracker, tampered storage.
+* UI flows in jsdom (no speech API, which proves the typing fallback): example → follow-up → results → detail, language switch, tracker, delete my data, tampered storage.
+* Voice choice: a natural female voice in the right language always ranks first.
 
 GitHub Actions runs the same checks plus a Docker build on every push
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
@@ -225,10 +234,12 @@ src/
     eligibility.ts      rule evaluation, grouping, benefit totals
     conversation.ts     merge facts, choose follow-ups, structured replies
     engine.test.ts
-  voice/speech.ts       Web Speech API recognition + synthesis (no key)
+  voice/speech.ts       Web Speech API recognition + synthesis, female-voice ranking (no key)
+  pwa.ts                offline service worker registration (public/sw.js)
   state/store.tsx       app state, localStorage with validation
   i18n.ts               every UI string and reply in Hindi and English
-  components/           header, chips + edit dialog, scheme rows, shared UI
+  components/           header, illustrated icons, chips + edit dialog, scheme rows,
+                        settings sheet, desktop about panel, shared UI
   screens/              Home, Results, SchemeDetail, Applications, Call
   App.tsx, App.test.tsx
 nginx/                  production server config and security headers

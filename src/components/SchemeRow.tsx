@@ -5,7 +5,7 @@ import { failedRule, unknownRules } from '../engine/eligibility'
 import { ruleFailure, ruleLabel, ruleReason } from '../i18n'
 import { href } from '../router'
 import { useStore } from '../state/store'
-import { CategoryIcon } from './ui'
+import { BenefitBadge, CategoryIcon } from './ui'
 
 const RULE_COLOR = { eligible: 'bg-leaf', check: 'bg-amber', notEligible: 'bg-line', hidden: 'bg-line' } as const
 
@@ -51,7 +51,10 @@ export function SchemeRow({ match }: { match: SchemeMatch }) {
         <CategoryIcon category={scheme.category} />
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold leading-snug">{scheme.title[lang]}</span>
-          <span className="block text-sm leading-snug text-muted">{scheme.officialName}</span>
+          <span className="mt-1.5 block">
+            <BenefitBadge category={scheme.category} text={scheme.highlight[lang]} />
+          </span>
+          <span className="mt-1.5 block text-sm leading-snug text-muted">{scheme.officialName}</span>
           {detail}
         </span>
         <ChevronRight aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-muted" />

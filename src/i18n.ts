@@ -28,7 +28,7 @@ const en = {
   micDenied: 'The microphone is blocked. Allow it in your browser settings, or type below.',
   noSpeech: 'I did not hear anything. Tap the mic and speak again.',
   micError: 'The microphone stopped working. Try again or type below.',
-  tryExamples: 'Try saying',
+  tryExamples: 'Tap an example, or press the mic and speak',
   understoodTitle: 'What I understood',
   tapToEdit: 'Tap a detail to change it.',
   addDetail: 'Add a detail',
@@ -37,7 +37,7 @@ const en = {
   skip: 'Skip this question',
   callMode: 'Call mode',
   you: 'You',
-  assistant: 'Yojana Finder',
+  assistant: 'Sahayika',
   resultsTitle: (forWhom: string) => `Schemes ${forWhom}`,
   likelyEligible: 'Likely eligible',
   checkOne: 'Check one thing',
@@ -101,6 +101,36 @@ const en = {
   yes: 'Yes',
   no: 'No',
   choose: 'Choose',
+  personas: ['Farmer', 'Elderly mother', 'Migrant worker', 'Expecting mother'],
+  settings: 'Voice settings',
+  settingsTitle: 'Voice and privacy',
+  voiceLabel: 'Voice',
+  voiceAuto: 'Best available',
+  speedLabel: 'Speaking speed',
+  speedSlow: 'Slow',
+  speedNormal: 'Normal',
+  playSample: 'Play a sample',
+  voiceSample: 'Namaste! This is how I will read your answers.',
+  noVoices: 'This browser has no voice for this language. Answers stay on screen.',
+  privacyTitle: 'Your data',
+  privacyBody: 'Everything stays on this device. Nothing is sent to any server.',
+  deleteData: 'Delete my data',
+  deleted: 'Your data is deleted',
+  close: 'Close',
+  unsaved: 'Removed from saved',
+  appliedToast: 'Added to My applications',
+  listen: 'Listen',
+  aboutHeadline: 'Speak once. Find the government schemes that fit you.',
+  aboutBody:
+    'For farmers, elders, women and workers who find government portals hard. Say who you are in Hindi or English; Yojana Finder explains which schemes fit, why, what you get and where to apply.',
+  aboutSteps: [
+    ['Speak', 'Describe yourself or a family member, like talking to a neighbour.'],
+    ['Check', 'See what was understood and fix anything with one tap.'],
+    ['Apply', 'Get each scheme with the reason, the documents and where to apply.'],
+  ],
+  aboutBadges: ['No login', 'No API keys', 'Hindi and English', 'Data stays on your device', 'Works offline'],
+  aboutTip: 'Try it on the right: tap an example story, or press the mic and speak.',
+  sourceCode: 'Source code on GitHub',
 }
 
 type Strings = typeof en
@@ -124,7 +154,7 @@ const hi: Strings = {
   micDenied: 'माइक की अनुमति बंद है। ब्राउज़र की सेटिंग में माइक चालू करें, या नीचे लिखें।',
   noSpeech: 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलिए।',
   micError: 'माइक ने काम करना बंद कर दिया। फिर कोशिश करें या नीचे लिखें।',
-  tryExamples: 'ऐसे बोलकर देखें',
+  tryExamples: 'कोई उदाहरण दबाएं, या माइक दबाकर बोलिए',
   understoodTitle: 'मैंने क्या समझा',
   tapToEdit: 'बदलने के लिए किसी जानकारी को दबाएं।',
   addDetail: 'जानकारी जोड़ें',
@@ -133,7 +163,7 @@ const hi: Strings = {
   skip: 'यह सवाल छोड़ें',
   callMode: 'कॉल मोड',
   you: 'आप',
-  assistant: 'योजना खोजें',
+  assistant: 'सहायिका',
   resultsTitle: (forWhom: string) => `${forWhom} योजनाएं`,
   likelyEligible: 'आप पात्र लगते हैं',
   checkOne: 'एक बात जांचें',
@@ -197,6 +227,36 @@ const hi: Strings = {
   yes: 'हाँ',
   no: 'नहीं',
   choose: 'चुनें',
+  personas: ['किसान', 'बुज़ुर्ग माँ', 'प्रवासी मज़दूर', 'गर्भवती महिला'],
+  settings: 'आवाज़ की सेटिंग',
+  settingsTitle: 'आवाज़ और निजता',
+  voiceLabel: 'आवाज़',
+  voiceAuto: 'सबसे अच्छी उपलब्ध आवाज़',
+  speedLabel: 'बोलने की गति',
+  speedSlow: 'धीमी',
+  speedNormal: 'सामान्य',
+  playSample: 'नमूना सुनें',
+  voiceSample: 'नमस्ते! मैं आपके जवाब ऐसे पढ़कर सुनाऊँगी।',
+  noVoices: 'इस ब्राउज़र में इस भाषा की आवाज़ नहीं है। जवाब स्क्रीन पर दिखते रहेंगे।',
+  privacyTitle: 'आपकी जानकारी',
+  privacyBody: 'सब कुछ इसी डिवाइस में रहता है। कुछ भी किसी सर्वर पर नहीं भेजा जाता।',
+  deleteData: 'मेरी जानकारी मिटाएं',
+  deleted: 'आपकी जानकारी मिटा दी गई',
+  close: 'बंद करें',
+  unsaved: 'सेव से हटा दिया',
+  appliedToast: '“मेरे आवेदन” में जोड़ दिया',
+  listen: 'सुनें',
+  aboutHeadline: 'एक बार बोलिए, अपने लिए सही सरकारी योजनाएं पाइए।',
+  aboutBody:
+    'उन किसानों, बुज़ुर्गों, महिलाओं और मज़दूरों के लिए जिन्हें सरकारी पोर्टल मुश्किल लगते हैं। हिंदी या अंग्रेज़ी में बताइए कि आप कौन हैं; योजना खोजें बताएगा कि कौन सी योजनाएं मिल सकती हैं, क्यों, क्या मिलेगा और कहाँ आवेदन करें।',
+  aboutSteps: [
+    ['बोलिए', 'अपने या परिवार के किसी सदस्य के बारे में, पड़ोसी से बात करने की तरह बताइए।'],
+    ['जांचिए', 'देखिए क्या समझा गया, और कुछ गलत हो तो एक बार दबाकर ठीक कीजिए।'],
+    ['आवेदन कीजिए', 'हर योजना के साथ कारण, कागज़ और आवेदन की जगह पाइए।'],
+  ],
+  aboutBadges: ['कोई लॉगिन नहीं', 'कोई API key नहीं', 'हिंदी और अंग्रेज़ी', 'जानकारी आपके डिवाइस में', 'बिना इंटरनेट भी चले'],
+  aboutTip: 'दाईं ओर आज़माइए: कोई उदाहरण दबाएं, या माइक दबाकर बोलिए।',
+  sourceCode: 'GitHub पर सोर्स कोड',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, hi }
@@ -467,8 +527,8 @@ export const CATEGORY_LABEL: Record<SchemeCategory, { en: string; hi: string }> 
 
 export function greeting(lang: Lang): string {
   return lang === 'hi'
-    ? 'नमस्ते! अपने या परिवार के किसी सदस्य के बारे में बताइए: कहाँ रहते हैं, क्या काम करते हैं और उम्र क्या है। फिर आपके लिए सही योजनाएं मिल जाएंगी।'
-    : 'Namaste! Tell me about yourself or a family member: where you live, what work you do and your age. I will find the schemes that fit.'
+    ? 'नमस्ते! मैं आपकी योजना सहायिका हूँ। अपने या परिवार के किसी सदस्य के बारे में बताइए: कहाँ रहते हैं, क्या काम करते हैं और उम्र क्या है। मैं आपके लिए सही योजनाएं ढूँढ दूँगी।'
+    : 'Namaste! I am Sahayika, your scheme helper. Tell me about yourself or a family member: where you live, what work you do and your age. I will find the schemes that fit.'
 }
 
 export function questionText(field: AskField, relation: Relation | undefined, lang: Lang): string {

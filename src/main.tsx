@@ -7,7 +7,10 @@ import '@fontsource/mukta/700.css'
 import './index.css'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { registerOffline } from './pwa'
 import { StoreProvider } from './state/store'
+
+registerOffline()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

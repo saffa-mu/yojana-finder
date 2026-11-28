@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Mic, Phone, PhoneOff } from 'lucide-react'
+import { LogoMark } from '../components/icons'
 import { greeting, questionText, renderReply } from '../i18n'
 import { redactSecrets } from '../engine/parser'
 import { normalize, phraseRegex } from '../engine/text'
@@ -124,7 +125,7 @@ export function Call() {
   const found = grouped.eligible.length + grouped.check.length
 
   return (
-    <div className="on-brand flex min-h-dvh flex-col bg-brand px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 text-white">
+    <div className="on-brand flex min-h-dvh flex-1 flex-col bg-brand lg:min-h-0 px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 text-white">
       <a
         href={href({ name: 'home' })}
         onClick={endCall}
@@ -137,11 +138,17 @@ export function Call() {
       <h1 className="mt-2 text-[28px] font-bold">{t.callTitle}</h1>
 
       <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
-        <div className="relative grid size-40 place-items-center">
-          {phase === 'listening' && (
+        <div className="relative grid size-48 place-items-center">
+          {(phase === 'listening' || phase === 'speaking') && (
             <>
-              <span aria-hidden="true" className="absolute inset-4 animate-mic-ring rounded-full bg-turmeric" />
-              <span aria-hidden="true" className="absolute inset-4 animate-mic-ring rounded-full bg-turmeric [animation-delay:0.9s]" />
+              <span
+                aria-hidden="true"
+                className={`absolute inset-6 animate-mic-ring rounded-full ${phase === 'listening' ? 'bg-turmeric' : 'bg-white/40'}`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute inset-6 animate-mic-ring rounded-full [animation-delay:0.9s] ${phase === 'listening' ? 'bg-turmeric' : 'bg-white/40'}`}
+              />
             </>
           )}
           <button
@@ -149,19 +156,20 @@ export function Call() {
             onClick={phase === 'paused' ? resume : undefined}
             disabled={phase !== 'paused'}
             aria-label={phase === 'paused' ? t.callPaused : statusText}
-            className={`relative grid size-32 place-items-center rounded-full ${
-              phase === 'listening' || phase === 'paused' ? 'bg-turmeric text-ink' : 'bg-white/10 text-white'
-            } disabled:cursor-default`}
+            className="relative grid size-36 place-items-center rounded-full bg-white/10 disabled:cursor-default"
           >
-            {phase === 'idle' || phase === 'ended' ? (
-              <Phone aria-hidden="true" className="size-12" />
+            {phase === 'paused' ? (
+              <span className="grid size-28 place-items-center rounded-full bg-turmeric text-ink">
+                <Mic aria-hidden="true" className="size-12" />
+              </span>
             ) : (
-              <Mic aria-hidden="true" className="size-12" />
+              <LogoMark className="size-28" />
             )}
           </button>
         </div>
+        <p className="mt-4 text-lg font-bold">{t.assistant}</p>
 
-        <p className="mt-6 text-xl font-semibold" aria-live="polite">
+        <p className="mt-1 text-xl font-semibold text-white/90" aria-live="polite">
           {statusText}
         </p>
         {phase === 'listening' && mic.interim && <p className="mt-2 text-lg text-white/85">“{mic.interim}”</p>}

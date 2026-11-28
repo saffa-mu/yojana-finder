@@ -4,7 +4,8 @@
  * nothing is sent anywhere. Stored data is validated on load so a tampered
  * or outdated value can never crash the app.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { configureVoice, type VoiceSettings } from '../voice/speech'
 import { INITIAL_CONVO, editProfile, respond, skipQuestion, type BotReply, type ConvoState } from '../engine/conversation'
 import { evaluateAll, getScheme, groupMatches, type GroupedMatches } from '../engine/eligibility'
 import { redactSecrets } from '../engine/parser'
@@ -31,6 +32,7 @@ export interface AppState {
   saved: string[]
   docs: Record<string, number[]>
   applications: Application[]
+  voice: VoiceSettings
 }
 
 const STORAGE_KEY = 'yojana-finder:v1'
@@ -44,6 +46,7 @@ export const initialState: AppState = {
   saved: [],
   docs: {},
   applications: [],
+  voice: { voice: {}, rate: 'normal' },
 }
 
 type Action =
@@ -57,6 +60,8 @@ type Action =
   | { type: 'setRef'; id: string; ref: string }
   | { type: 'advance'; id: string }
   | { type: 'removeApp'; id: string }
+  | { type: 'voice'; voice: VoiceSettings }
+  | { type: 'clearAll' }
 
 let counter = 0
 const newId = () => `${Date.now().toString(36)}-${(counter++).toString(36)}`
@@ -103,6 +108,11 @@ function reducer(state: AppState, action: Action): AppState {
       }
     case 'removeApp':
       return { ...state, applications: state.applications.filter((a) => a.schemeId !== action.id) }
+    case 'voice':
+      return { ...state, voice: action.voice }
+    case 'clearAll':
+      // Forget everything about the person; keep only the language they use.
+      return { ...initialState, lang: state.lang }
   }
 }
 
@@ -160,7 +170,16 @@ export function loadState(raw: string | null): AppState {
         .slice(-MAX_MESSAGES)
       if (!messages.length) messages = [GREETING]
     }
-    return { lang, convo, messages, saved, docs, applications }
+    const v = isObj(data.voice) ? data.voice : {}
+    const voiceMap: VoiceSettings['voice'] = {}
+    if (isObj(v.voice)) {
+      for (const l of ['hi', 'en'] as const) {
+        const uri = v.voice[l]
+        if (typeof uri === 'string' && uri.length < 200) voiceMap[l] = uri
+      }
+    }
+    const voice: VoiceSettings = { voice: voiceMap, rate: v.rate === 'slow' ? 'slow' : 'normal' }
+    return { lang, convo, messages, saved, docs, applications, voice }
   } catch {
     return initialState
   }
@@ -200,6 +219,11 @@ interface Store {
   setRef: (id: string, ref: string) => void
   advance: (id: string) => void
   removeApp: (id: string) => void
+  setVoice: (voice: VoiceSettings) => void
+  clearAll: () => void
+  /** A short confirmation shown for a few seconds ("Saved"). */
+  toast: { id: number; text: string } | null
+  notify: (text: string) => void
 }
 
 const StoreContext = createContext<Store | null>(null)
@@ -216,6 +240,15 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
   useEffect(() => {
     document.documentElement.lang = state.lang
   }, [state.lang])
+  useEffect(() => configureVoice(state.voice), [state.voice])
+
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
+  const notify = useCallback((text: string) => setToast({ id: Date.now(), text }), [])
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 2600)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   const say = useCallback((text: string) => {
     const clean = text.trim().slice(0, 500)
@@ -256,8 +289,12 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
       setRef: (id, ref) => dispatch({ type: 'setRef', id, ref }),
       advance: (id) => dispatch({ type: 'advance', id }),
       removeApp: (id) => dispatch({ type: 'removeApp', id }),
+      setVoice: (voice) => dispatch({ type: 'voice', voice }),
+      clearAll: () => dispatch({ type: 'clearAll' }),
+      toast,
+      notify,
     }),
-    [state, grouped, say, skip],
+    [state, grouped, say, skip, toast, notify],
   )
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>

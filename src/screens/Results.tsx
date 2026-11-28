@@ -71,14 +71,14 @@ export function Results() {
         </div>
 
         {stats.length > 0 && (
-          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+          <dl className="on-brand mt-4 grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl bg-brand p-5 text-white">
             {stats.map((s, i) => (
               <div
                 key={s.label}
-                className={`flex flex-col bg-white p-4 ${stats.length % 2 === 1 && i === stats.length - 1 ? 'col-span-2' : ''}`}
+                className={`flex flex-col ${stats.length % 2 === 1 && i === stats.length - 1 && stats.length > 1 ? 'col-span-2' : ''}`}
               >
-                <dt className="order-2 mt-1 text-base leading-snug text-muted">{s.label}</dt>
-                <dd className="order-1 text-[28px] font-bold leading-none text-brand">{s.value}</dd>
+                <dt className="order-2 mt-1.5 text-base leading-snug text-white/85">{s.label}</dt>
+                <dd className="order-1 text-[34px] font-bold leading-none text-turmeric">{s.value}</dd>
               </div>
             ))}
           </dl>

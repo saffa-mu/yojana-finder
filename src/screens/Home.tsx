@@ -1,12 +1,14 @@
 /**
- * Talk screen: chat bubbles, example sentences, "what I understood" chips
- * and the large turmeric mic. Every reply is shown and read aloud.
+ * Talk screen: chat with Sahayika, illustrated example stories, "what I
+ * understood" chips and the large turmeric mic. Every reply is shown and
+ * read aloud, and each one can be heard again.
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Keyboard, Mic, Phone, Square, VolumeX } from 'lucide-react'
+import { Keyboard, Mic, Phone, Square, Volume2, VolumeX } from 'lucide-react'
+import { LogoMark } from '../components/icons'
 import { ProfileChips } from '../components/ProfileChips'
-import { Button, LinkButton, TrustNote } from '../components/ui'
-import type { Lang } from '../data/types'
+import { Button, CategoryIcon, LinkButton, TrustNote } from '../components/ui'
+import type { Lang, SchemeCategory } from '../data/types'
 import { EXAMPLES, greeting, renderReply } from '../i18n'
 import { href } from '../router'
 import { useStore, type Message } from '../state/store'
@@ -14,12 +16,26 @@ import { speak, stopSpeaking, useSpeaking, useSpeechRecognition, type MicError }
 
 type BotMessage = Extract<Message, { from: 'bot' }>
 
+/** The picture on each example story card, in the same order as EXAMPLES. */
+const PERSONA_ICONS: SchemeCategory[] = ['farming', 'health', 'work', 'mother']
+
 function lastBotId(messages: Message[]): string | null {
   for (let i = messages.length - 1; i >= 0; i--) if (messages[i].from === 'bot') return messages[i].id
   return null
 }
 
 const botText = (m: BotMessage, lang: Lang) => (m.reply ? renderReply(m.reply, lang) : greeting(lang))
+
+/** Five bars that move while the mic is open: a visible "I am listening". */
+function Waveform() {
+  return (
+    <span aria-hidden="true" className="inline-flex h-5 items-center gap-[3px]">
+      {[0, 0.15, 0.3, 0.45, 0.6].map((d) => (
+        <span key={d} className="h-full w-[3px] origin-center animate-wave rounded-full bg-turmeric" style={{ animationDelay: `${d}s` }} />
+      ))}
+    </span>
+  )
+}
 
 export function Home() {
   const { state, t, say, skip, reset, grouped } = useStore()
@@ -57,6 +73,7 @@ export function Home() {
 
   const userSpoke = messages.some((m) => m.from === 'user')
   const found = grouped.eligible.length + grouped.check.length
+  const lastBot = lastBotId(messages)
   const errorText = mic.error
     ? { unsupported: t.micUnavailable, denied: t.micDenied, 'no-speech': t.noSpeech, other: t.micError }[mic.error]
     : null
@@ -72,9 +89,22 @@ export function Home() {
                 {m.text}
               </li>
             ) : (
-              <li key={m.id} className="max-w-[92%] self-start rounded-3xl rounded-bl-lg border border-line bg-white px-4 py-3">
-                <span className="sr-only">{t.assistant}: </span>
-                {botText(m, lang)}
+              <li key={m.id} className="flex max-w-[94%] items-end gap-2 self-start">
+                <LogoMark className="mb-1 size-9 shrink-0" />
+                <div className="rounded-3xl rounded-bl-lg border border-line bg-white px-4 py-3">
+                  <span className="sr-only">{t.assistant}: </span>
+                  {botText(m, lang)}
+                  {m.id === lastBot && (
+                    <button
+                      type="button"
+                      onClick={() => speak(botText(m, lang), lang)}
+                      className="-mb-1 -ml-2 mt-1 flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-base font-semibold text-brand hover:bg-brand-soft"
+                    >
+                      <Volume2 aria-hidden="true" className="size-5" />
+                      {t.listen}
+                    </button>
+                  )}
+                </div>
               </li>
             ),
           )}
@@ -85,15 +115,17 @@ export function Home() {
             <h2 id="examples-title" className="mb-2 px-1 text-base font-semibold text-muted">
               {t.tryExamples}
             </h2>
-            <ul className="flex flex-col gap-2">
-              {EXAMPLES[lang].map((ex) => (
+            <ul className="grid grid-cols-2 gap-2.5">
+              {EXAMPLES[lang].map((ex, i) => (
                 <li key={ex}>
                   <button
                     type="button"
                     onClick={() => say(ex)}
-                    className="flex min-h-14 w-full items-center rounded-2xl border-2 border-brand/15 bg-white px-4 py-3 text-left text-lg leading-snug hover:border-brand/45"
+                    className="flex h-full w-full flex-col items-start gap-2 rounded-3xl border-2 border-line bg-white p-3.5 text-left transition-colors hover:border-brand/40 active:bg-paper"
                   >
-                    “{ex}”
+                    <CategoryIcon category={PERSONA_ICONS[i]} />
+                    <span className="text-lg font-bold leading-tight">{t.personas[i]}</span>
+                    <span className="line-clamp-3 text-[15px] leading-snug text-muted">“{ex}”</span>
                   </button>
                 </li>
               ))}
@@ -142,8 +174,11 @@ export function Home() {
             </Button>
           </div>
         ) : (
-          <p className="min-h-6 text-center text-base leading-6 text-muted" aria-live="polite">
-            {mic.listening ? mic.interim || t.listening : errorText}
+          <p className="flex min-h-6 items-center justify-center gap-2 text-center text-base leading-6 text-muted" aria-live="polite">
+            {mic.listening && <Waveform />}
+            <span className={mic.listening && mic.interim ? 'font-semibold text-ink' : ''}>
+              {mic.listening ? mic.interim || t.listening : errorText}
+            </span>
           </p>
         )}
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
