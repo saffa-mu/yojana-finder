@@ -115,7 +115,7 @@ export function Home() {
             <h2 id="examples-title" className="mb-2 px-1 text-base font-semibold text-muted">
               {t.tryExamples}
             </h2>
-            <ul className="grid grid-cols-2 gap-2.5">
+            <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
               {EXAMPLES[lang].map((ex, i) => (
                 <li key={ex}>
                   <button

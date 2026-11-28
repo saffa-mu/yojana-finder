@@ -94,7 +94,7 @@ const en = {
   savedTitle: 'Saved schemes',
   youSaid: 'You said',
   backHome: 'Back to talk',
-  speakSub: 'Speak',
+  speakSub: 'बोलिए',
   editTitle: 'Change detail',
   cancel: 'Cancel',
   apply: 'Save',
@@ -120,17 +120,6 @@ const en = {
   unsaved: 'Removed from saved',
   appliedToast: 'Added to My applications',
   listen: 'Listen',
-  aboutHeadline: 'Speak once. Find the government schemes that fit you.',
-  aboutBody:
-    'For farmers, elders, women and workers who find government portals hard. Say who you are in Hindi or English; Yojana Finder explains which schemes fit, why, what you get and where to apply.',
-  aboutSteps: [
-    ['Speak', 'Describe yourself or a family member, like talking to a neighbour.'],
-    ['Check', 'See what was understood and fix anything with one tap.'],
-    ['Apply', 'Get each scheme with the reason, the documents and where to apply.'],
-  ],
-  aboutBadges: ['No login', 'No API keys', 'Hindi and English', 'Data stays on your device', 'Works offline'],
-  aboutTip: 'Try it on the right: tap an example story, or press the mic and speak.',
-  sourceCode: 'Source code on GitHub',
 }
 
 type Strings = typeof en
@@ -246,17 +235,6 @@ const hi: Strings = {
   unsaved: 'सेव से हटा दिया',
   appliedToast: '“मेरे आवेदन” में जोड़ दिया',
   listen: 'सुनें',
-  aboutHeadline: 'एक बार बोलिए, अपने लिए सही सरकारी योजनाएं पाइए।',
-  aboutBody:
-    'उन किसानों, बुज़ुर्गों, महिलाओं और मज़दूरों के लिए जिन्हें सरकारी पोर्टल मुश्किल लगते हैं। हिंदी या अंग्रेज़ी में बताइए कि आप कौन हैं; योजना खोजें बताएगा कि कौन सी योजनाएं मिल सकती हैं, क्यों, क्या मिलेगा और कहाँ आवेदन करें।',
-  aboutSteps: [
-    ['बोलिए', 'अपने या परिवार के किसी सदस्य के बारे में, पड़ोसी से बात करने की तरह बताइए।'],
-    ['जांचिए', 'देखिए क्या समझा गया, और कुछ गलत हो तो एक बार दबाकर ठीक कीजिए।'],
-    ['आवेदन कीजिए', 'हर योजना के साथ कारण, कागज़ और आवेदन की जगह पाइए।'],
-  ],
-  aboutBadges: ['कोई लॉगिन नहीं', 'कोई API key नहीं', 'हिंदी और अंग्रेज़ी', 'जानकारी आपके डिवाइस में', 'बिना इंटरनेट भी चले'],
-  aboutTip: 'दाईं ओर आज़माइए: कोई उदाहरण दबाएं, या माइक दबाकर बोलिए।',
-  sourceCode: 'GitHub पर सोर्स कोड',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, hi }

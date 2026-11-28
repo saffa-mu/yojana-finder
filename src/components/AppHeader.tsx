@@ -39,8 +39,9 @@ export function AppHeader({ route }: { route: Route }) {
 
   return (
     <header className="sticky top-0 z-20">
-      <div className="on-brand flex items-center gap-2 bg-brand py-2 pl-3 pr-2 text-white">
-        <a href="#/" className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl pr-1" aria-label={t.appName}>
+      <div className="on-brand bg-brand">
+      <div className="mx-auto flex max-w-3xl items-center gap-2 py-2 pl-3 pr-2 text-white">
+        <a href="#/" className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl pr-1">
           <LogoMark className="size-10 shrink-0" />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-[21px] font-bold">{t.appName}</span>
@@ -57,7 +58,9 @@ export function AppHeader({ route }: { route: Route }) {
         </button>
         <LanguageToggle />
       </div>
-      <nav aria-label={t.appName} className="grid grid-cols-3 border-b border-line bg-white">
+      </div>
+      <nav aria-label={t.appName} className="border-b border-line bg-white">
+        <div className="mx-auto grid max-w-3xl grid-cols-3">
         {tabs.map((tab) => (
           <a
             key={tab.label}
@@ -75,6 +78,7 @@ export function AppHeader({ route }: { route: Route }) {
             ) : null}
           </a>
         ))}
+        </div>
       </nav>
       <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </header>

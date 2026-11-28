@@ -92,7 +92,7 @@ at any time: the whole conversation re-renders in the new language.
 * **Works offline** after the first visit (service worker caches only the app's own files) and can be installed to the home screen.
 * **Illustrated icons**: every scheme category has its own two-tone drawing, so people who cannot read the title still recognise farming, health or mother and child.
 * **Benefit at a glance**: each scheme shows its money or cover as a badge (₹6,000 / साल, ₹2 लाख कवर).
-* **On a laptop**, the app sits in a phone frame beside a short explanation of the product, for judges, NGO staff and CSC operators.
+* **One responsive layout**: full screen on a 360px phone, a centred readable column on tablets and desktops (useful for CSC operators and NGO staff helping people).
 
 ---
 
@@ -200,11 +200,35 @@ confirm on the official portal before applying.
 ## Quality checks
 
 ```bash
-npm run check     # typecheck + lint + tests + production build
-npm test          # tests only
+npm run check     # typecheck + lint + unit tests + production build
+npm test          # unit and component tests only
+npm run e2e       # end-to-end tests in a real browser (phone + desktop)
 ```
 
-**45 automated tests** (Vitest + Testing Library):
+`npm run e2e` uses the installed Microsoft Edge by default; run
+`npx playwright install chromium` once and set `PW_CHANNEL=chromium` (or
+`chrome`) to use another browser.
+
+### End-to-end tests (Playwright, 22 tests × phone and desktop = 44 runs)
+
+They run against the real production build. Voice is exercised through a
+scripted Web Speech API ([`e2e/fake-speech.ts`](e2e/fake-speech.ts)), so the
+mic, the female reading voice and call mode are tested without a microphone:
+
+* Speaking the farmer story in Hindi, answering the age question, and getting 5 schemes read aloud by **Google हिन्दी** (chosen over a male voice).
+* English replies read by **Neerja**; "nothing heard" handling.
+* All four demo stories by example card (English) and typed (Hindi), checked against the expected **Likely eligible** and **Check one thing** lists.
+* Editing a chip (age 45 → 72) changes the results.
+* Scheme detail: documents checklist and Save survive a reload, WhatsApp share link, official link opens safely.
+* Tracker: apply, sanitised reference number, Applied → Paid, survives a reload.
+* Call mode: greeting → hears the worker story → reads 4 schemes → “bye” ends the call.
+* Settings: slow speech (rate 0.8), choosing a voice, Delete my data.
+* Privacy: an Aadhaar number is masked, warned about and never stored.
+* No speech support: typing box and examples take over.
+* Layout: no horizontal scrolling at 360px, trust note on every screen, every control ≥ 44px tall.
+* **Accessibility: axe-core WCAG 2.1 AA scan of every screen, zero serious or critical issues.**
+
+### Unit and component tests (Vitest + Testing Library, 45 tests)
 
 * All four demo scenarios in Devanagari Hindi, Hinglish and English, end to end through the conversation engine.
 * Parser edge cases: negation (“ration card nahi hai”), durations not read as ages (“5 saal se”), number words, Indian number formats.
@@ -215,8 +239,25 @@ npm test          # tests only
 * UI flows in jsdom (no speech API, which proves the typing fallback): example → follow-up → results → detail, language switch, tracker, delete my data, tampered storage.
 * Voice choice: a natural female voice in the right language always ranks first.
 
-GitHub Actions runs the same checks plus a Docker build on every push
+GitHub Actions runs all of this on every push: typecheck, lint, unit tests
+and build; the Playwright suite in Chromium; and a Docker build that checks
+the app, the health endpoint and the security headers on port 3000
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+
+---
+
+## From prototype to product
+
+The code is split so each part can grow on its own:
+
+| Next step | Where it plugs in |
+| --- | --- |
+| More schemes, more states | Add entries to `src/data/schemes.json`. Rules are data; the tests reject non-government links and missing translations. Later, load the same JSON from an API or CMS instead of bundling it. |
+| More languages (Tamil, Bengali, Marathi…) | Add a language to `Lang`, its strings to `src/i18n.ts`, its words to `src/engine/lexicon.ts`, and its locale (`ta-IN`) in `src/voice/speech.ts`. |
+| Smarter understanding | Put an LLM or Indic speech model behind `parseUtterance()` in `src/engine/parser.ts`. It must return the same `Profile` facts, so eligibility, follow-ups and the UI stay unchanged, and the rule parser stays as the offline fallback. |
+| Real phone calls and WhatsApp | Call mode already runs the whole loop through `respond()` in `src/engine/conversation.ts`; a telephony or WhatsApp webhook can call the same function on a server. |
+| Accounts and real application tracking | Swap the `localStorage` persistence in `src/state/store.tsx` for an API; screens only talk to the store. |
+| New screens | Add a route in `src/router.ts` and a component in `src/screens/`. |
 
 ---
 

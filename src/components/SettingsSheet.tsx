@@ -116,7 +116,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
 export function Toast() {
   const { toast } = useStore()
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-36 z-40 flex justify-center px-4 lg:absolute">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-36 z-40 flex justify-center px-4">
       {toast && (
         <p key={toast.id} className="rounded-full bg-ink px-5 py-3 text-base font-semibold text-white shadow-lg motion-safe:animate-[toast-in_.2s_ease-out]">
           {toast.text}

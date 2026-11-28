@@ -64,12 +64,6 @@
     -webkit-text-size-adjust: 100%;
     background: var(--color-paper);
   }
-  @media (min-width: 1024px) {
-    html,
-    body {
-      background: #eceef6;
-    }
-  }
   body {
     @apply bg-paper font-sans text-lg text-ink antialiased;
     line-height: 1.55;

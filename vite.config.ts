@@ -13,6 +13,8 @@ export default defineConfig({
     sourcemap: false,
   },
   test: {
+    // Unit and component tests only; browser end-to-end tests live in e2e/ (Playwright).
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,

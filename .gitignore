@@ -3,6 +3,8 @@ node_modules
 dist
 coverage
 *.tsbuildinfo
+test-results
+playwright-report
 
 # Local environment (never commit real values)
 .env
