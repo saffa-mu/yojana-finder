@@ -65,7 +65,7 @@ describe('talk flow', () => {
     renderApp()
     await user.click(screen.getByRole('button', { name: /मैं पहली बार माँ बनने वाली हूँ/ }))
     await user.click(screen.getByRole('button', { name: 'Switch to English' }))
-    expect(screen.getByText(/I understood: Woman, Pregnant, Child: First/)).toBeInTheDocument()
+    expect(screen.getByText(/expecting a first baby\./)).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
   })
 

@@ -160,6 +160,7 @@ export function loadState(raw: string | null): AppState {
         asked: isStrArr(c.asked) ? (c.asked.filter((f) => ['age', 'ownsLand', 'monthlyIncome'].includes(f)) as ConvoState['asked']) : [],
         pending: c.pending === 'age' || c.pending === 'ownsLand' || c.pending === 'monthlyIncome' ? c.pending : null,
         retried: c.retried === true,
+        tour: loadTour(c.tour),
       }
       messages = (data.messages as unknown[])
         .filter(
@@ -183,6 +184,15 @@ export function loadState(raw: string | null): AppState {
   } catch {
     return initialState
   }
+}
+
+const TOUR_PARTS = ['offer', 'summary', 'documents', 'apply'] as const
+
+/** A stored tour position, only if it is well formed. */
+function loadTour(v: unknown): ConvoState['tour'] {
+  if (!isObj(v) || !Number.isInteger(v.at) || (v.at as number) < -1 || (v.at as number) > 50) return null
+  const part = TOUR_PARTS.find((p) => p === v.part)
+  return part ? { at: v.at as number, part } : null
 }
 
 function saveState(state: AppState) {
@@ -257,6 +267,17 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
     stateRef.current = { ...stateRef.current, convo: turn.state }
     // Never keep an ID number or OTP, even in the visible chat.
     dispatch({ type: 'turn', userText: redactSecrets(clean), convo: turn.state, reply: turn.reply })
+    // "English mein bolo": switch language by voice.
+    if (turn.reply.switchLang && turn.reply.switchLang !== stateRef.current.lang) {
+      stateRef.current = { ...stateRef.current, lang: turn.reply.switchLang }
+      dispatch({ type: 'lang', lang: turn.reply.switchLang })
+    }
+    // "Save karo" while hearing about a scheme saves it, without a tap.
+    const talk = turn.reply.scheme
+    if (talk?.part === 'saved' && !stateRef.current.saved.includes(talk.id)) {
+      stateRef.current = { ...stateRef.current, saved: [...stateRef.current.saved, talk.id] }
+      dispatch({ type: 'toggleSave', id: talk.id })
+    }
     return turn.reply
   }, [])
 

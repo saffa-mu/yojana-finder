@@ -3,7 +3,7 @@
  * Plain words over official jargon; the official scheme name is shown
  * once, under the plain title, so people can match it on a portal.
  */
-import type { BotReply, AskField } from './engine/conversation'
+import type { AskField, BotReply, SchemeTalk } from './engine/conversation'
 import { CITIES, STATES } from './engine/lexicon'
 import { getScheme } from './engine/eligibility'
 import { formatRupees } from './engine/text'
@@ -18,7 +18,7 @@ const en = {
   tabSchemes: 'Schemes',
   tabApplied: 'Applications',
   speak: 'Speak',
-  listening: 'Listening… tap to stop',
+  listening: 'Listening… go ahead',
   stopSpeaking: 'Stop reading',
   typeInstead: 'Type instead',
   hideKeyboard: 'Hide typing',
@@ -28,7 +28,7 @@ const en = {
   micDenied: 'The microphone is blocked. Allow it in your browser settings, or type below.',
   noSpeech: 'I did not hear anything. Tap the mic and speak again.',
   micError: 'The microphone stopped working. Try again or type below.',
-  tryExamples: 'Tap an example, or press the mic and speak',
+  tryExamples: 'Or tap an example to see how it works',
   understoodTitle: 'What I understood',
   tapToEdit: 'Tap a detail to change it.',
   addDetail: 'Add a detail',
@@ -90,7 +90,6 @@ const en = {
   callPaused: 'Paused. Tap the mic to continue.',
   callEnded: 'Call ended.',
   callUnsupported: 'Call mode needs voice input, which this browser does not support. Use Chrome or Edge.',
-  callBye: 'Thank you. Your schemes are saved on the Schemes screen. Goodbye!',
   savedTitle: 'Saved schemes',
   youSaid: 'You said',
   backHome: 'Back to talk',
@@ -120,6 +119,13 @@ const en = {
   unsaved: 'Removed from saved',
   appliedToast: 'Added to My applications',
   listen: 'Listen',
+  handsFreeHint: 'Tap the mic once, then just keep talking',
+  pause: 'Pause',
+  paused: 'Paused. Tap the mic to talk again.',
+  stillThere: 'I am listening. Take your time.',
+  speakingHint: 'Tap the mic to interrupt',
+  sayThings: 'You can say',
+  voiceCommands: ['Next', 'Documents', 'How to apply', 'Save', 'Bye'],
 }
 
 type Strings = typeof en
@@ -133,7 +139,7 @@ const hi: Strings = {
   tabSchemes: 'योजनाएं',
   tabApplied: 'मेरे आवेदन',
   speak: 'बोलिए',
-  listening: 'सुन रहे हैं… रोकने के लिए दबाएं',
+  listening: 'सुन रही हूँ… बोलिए',
   stopSpeaking: 'पढ़ना रोकें',
   typeInstead: 'लिखकर बताएं',
   hideKeyboard: 'लिखना बंद करें',
@@ -143,7 +149,7 @@ const hi: Strings = {
   micDenied: 'माइक की अनुमति बंद है। ब्राउज़र की सेटिंग में माइक चालू करें, या नीचे लिखें।',
   noSpeech: 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलिए।',
   micError: 'माइक ने काम करना बंद कर दिया। फिर कोशिश करें या नीचे लिखें।',
-  tryExamples: 'कोई उदाहरण दबाएं, या माइक दबाकर बोलिए',
+  tryExamples: 'या कोई उदाहरण दबाकर देखिए',
   understoodTitle: 'मैंने क्या समझा',
   tapToEdit: 'बदलने के लिए किसी जानकारी को दबाएं।',
   addDetail: 'जानकारी जोड़ें',
@@ -199,13 +205,12 @@ const hi: Strings = {
   callIntro: 'फ़ोन कॉल की तरह, बिना हाथ लगाए। सवाल सुनिए और जवाब बोलिए। कॉल खत्म करने के लिए “बाय” बोलिए।',
   startCall: 'कॉल शुरू करें',
   endCall: 'कॉल खत्म करें',
-  callSpeaking: 'बोल रहे हैं',
-  callListening: 'सुन रहे हैं',
-  callThinking: 'समझ रहे हैं',
+  callSpeaking: 'बोल रही हूँ',
+  callListening: 'सुन रही हूँ',
+  callThinking: 'समझ रही हूँ',
   callPaused: 'रुका हुआ है। जारी रखने के लिए माइक दबाएं।',
   callEnded: 'कॉल खत्म हुई।',
   callUnsupported: 'कॉल मोड के लिए आवाज़ की सुविधा चाहिए, जो इस ब्राउज़र में नहीं है। Chrome या Edge इस्तेमाल करें।',
-  callBye: 'धन्यवाद। आपकी योजनाएं “योजनाएं” स्क्रीन पर सेव हैं। नमस्ते!',
   savedTitle: 'सेव की गई योजनाएं',
   youSaid: 'आपने कहा',
   backHome: 'बातचीत पर वापस',
@@ -235,6 +240,13 @@ const hi: Strings = {
   unsaved: 'सेव से हटा दिया',
   appliedToast: '“मेरे आवेदन” में जोड़ दिया',
   listen: 'सुनें',
+  handsFreeHint: 'माइक एक बार दबाइए, फिर बस बात करते रहिए',
+  pause: 'रोकें',
+  paused: 'रुकी हुई हूँ। फिर बात करने के लिए माइक दबाइए।',
+  stillThere: 'मैं सुन रही हूँ, आराम से बोलिए।',
+  speakingHint: 'बीच में बोलना हो तो माइक दबाइए',
+  sayThings: 'आप बोल सकते हैं',
+  voiceCommands: ['अगली', 'कागज़', 'आवेदन कैसे करें', 'सेव करो', 'बस'],
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, hi }
@@ -502,11 +514,33 @@ export const CATEGORY_LABEL: Record<SchemeCategory, { en: string; hi: string }> 
 }
 
 // ── Bot replies ────────────────────────────────────────────────────────────
+//
+// Written to be heard, not read: short sentences, one question at a time,
+// everyday Hindi, and a little variety so it never sounds like a form.
+
+/** A stable pick from a few phrasings, so a reply reads the same after a re-render. */
+function vary(seed: string, options: string[]): string {
+  let h = 0
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0
+  return options[Math.abs(h) % options.length]
+}
+
+function joinList(items: string[], lang: Lang): string {
+  if (items.length <= 1) return items.join('')
+  return `${items.slice(0, -1).join(', ')} ${lang === 'hi' ? 'और' : 'and'} ${items[items.length - 1]}`
+}
+
+const stripEnd = (s: string) => s.trim().replace(/[.।]+$/, '')
 
 export function greeting(lang: Lang): string {
+  return greetingParts(lang).join(' ')
+}
+
+/** The greeting as a headline and the rest, for the first-visit hero. Together they equal greeting(). */
+export function greetingParts(lang: Lang): [string, string] {
   return lang === 'hi'
-    ? 'नमस्ते! मैं आपकी योजना सहायिका हूँ। अपने या परिवार के किसी सदस्य के बारे में बताइए: कहाँ रहते हैं, क्या काम करते हैं और उम्र क्या है। मैं आपके लिए सही योजनाएं ढूँढ दूँगी।'
-    : 'Namaste! I am Sahayika, your scheme helper. Tell me about yourself or a family member: where you live, what work you do and your age. I will find the schemes that fit.'
+    ? ['नमस्ते! मैं सहायिका हूँ।', 'मैं आपके लिए सरकारी योजनाएं ढूँढ दूँगी। बताइए, आप कहाँ से हैं और क्या काम करते हैं?']
+    : ['Namaste! I am Sahayika.', 'I will help you find government schemes. Tell me, where are you from and what work do you do?']
 }
 
 export function questionText(field: AskField, relation: Relation | undefined, lang: Lang): string {
@@ -517,70 +551,209 @@ export function questionText(field: AskField, relation: Relation | undefined, la
       case 'age':
         return self ? 'आपकी उम्र कितनी है?' : `${w} की उम्र कितनी है?`
       case 'ownsLand':
-        return self ? 'क्या आपके नाम पर खेती की ज़मीन है?' : `क्या ${w} के नाम पर खेती की ज़मीन है?`
+        return self ? 'क्या खेती की ज़मीन आपके अपने नाम पर है?' : `क्या खेती की ज़मीन ${w} के नाम पर है?`
       case 'monthlyIncome':
-        return 'परिवार की महीने की कमाई कितनी है?'
+        return 'घर की कुल कमाई महीने में लगभग कितनी है?'
     }
   }
   switch (field) {
     case 'age':
       return self ? 'How old are you?' : `How old is ${w}?`
     case 'ownsLand':
-      return self ? 'Do you own farmland in your name?' : `Does ${w} own farmland?`
+      return self ? 'Is the farmland in your own name?' : `Is the farmland in ${w}’s name?`
     case 'monthlyIncome':
-      return 'How much does the family earn in a month?'
+      return 'Roughly how much does the household earn in a month?'
   }
 }
 
+const OCC_SPOKEN: Record<Occupation, { en: string; hi: string }> = {
+  farmer: { en: 'a farmer', hi: 'किसान' },
+  construction: { en: 'a construction worker', hi: 'निर्माण मज़दूर' },
+  unorganised: { en: 'a daily-wage worker', hi: 'दिहाड़ी मज़दूर' },
+  salaried: { en: 'in a salaried job', hi: 'नौकरी में' },
+  student: { en: 'a student', hi: 'छात्र' },
+  homemaker: { en: 'a homemaker', hi: 'गृहिणी' },
+  retired: { en: 'retired', hi: 'रिटायर' },
+}
+
+/** What we just learned, as spoken fragments: "a farmer in Haryana", "2 acres of land". */
+function spokenFacts(p: Partial<Profile>, lang: Lang): string[] {
+  const hi = lang === 'hi'
+  const out: string[] = []
+  const place = p.state ? `${p.district ? `${districtLabel(p.district, lang)}, ` : ''}${stateLabel(p.state, lang)}` : null
+  const from = p.homeState && p.homeState !== p.state ? stateLabel(p.homeState, lang) : null
+  if (from) out.push(hi ? `${from} से` : `from ${from}`)
+  if (p.occupation && place) out.push(hi ? `${place} में ${OCC_SPOKEN[p.occupation].hi}` : `${OCC_SPOKEN[p.occupation].en} in ${place}`)
+  else if (p.occupation) out.push(OCC_SPOKEN[p.occupation][lang])
+  else if (place) out.push(hi ? `${place} में` : `in ${place}`)
+  if (p.age !== undefined) out.push(hi ? `${p.age} साल` : `${p.age} years old`)
+  if (p.landAcres !== undefined) out.push(hi ? `${p.landAcres} एकड़ ज़मीन` : `${p.landAcres} ${p.landAcres === 1 ? 'acre' : 'acres'} of land`)
+  else if (p.ownsLand !== undefined) out.push(hi ? (p.ownsLand ? 'ज़मीन अपने नाम पर' : 'अपनी ज़मीन नहीं') : p.ownsLand ? 'land in their own name' : 'no land of their own')
+  if (p.monthlyIncome !== undefined) {
+    const r = formatRupees(p.monthlyIncome, lang)
+    out.push(p.monthlyIncome === 0 ? (hi ? 'कोई कमाई नहीं' : 'no income') : hi ? `महीने में करीब ${r}` : `earning about ${r} a month`)
+  }
+  if (p.pregnant) {
+    const first = p.childNumber === 1
+    out.push(hi ? (first ? 'पहली बार माँ बनने वाली' : 'माँ बनने वाली') : first ? 'expecting a first baby' : 'expecting a baby')
+  }
+  if (p.widow) out.push(hi ? 'विधवा' : 'widowed')
+  if (p.hasRationCard !== undefined) out.push(hi ? (p.hasRationCard ? 'राशन कार्ड है' : 'राशन कार्ड नहीं') : p.hasRationCard ? 'with a ration card' : 'no ration card')
+  if (p.inEpfOrEsic) out.push(hi ? 'PF या ESIC में' : 'in PF or ESIC')
+  if (p.incomeTaxPayer !== undefined) out.push(hi ? (p.incomeTaxPayer ? 'इनकम टैक्स देते हैं' : 'इनकम टैक्स नहीं देते') : p.incomeTaxPayer ? 'paying income tax' : 'not paying income tax')
+  return out
+}
+
+/** "Got it: a farmer in Haryana and 2 acres of land." Short when it answers a question. */
+function acknowledge(reply: BotReply, lang: Lang, seed: string): string | null {
+  const facts = spokenFacts(reply.learned ?? {}, lang)
+  const hi = lang === 'hi'
+  if (reply.answered) {
+    const ok = vary(seed, hi ? ['ठीक है', 'अच्छा', 'जी'] : ['Okay', 'Got it', 'Right'])
+    return facts.length ? `${ok}, ${joinList(facts, lang)}${hi ? '।' : '.'}` : `${ok}.`
+  }
+  if (!facts.length) return null
+  const subject = reply.relation && reply.relation !== 'self' ? whom(reply.relation, lang) : null
+  if (hi) {
+    const ok = vary(seed, ['अच्छा, समझ गई', 'ठीक है, समझ गई', 'जी, समझ गई'])
+    return `${ok}। ${subject ? `${subject}: ` : ''}${joinList(facts, lang)}।`
+  }
+  const ok = vary(seed, ['Got it', 'Okay, I understand', 'Alright'])
+  return `${ok}: ${subject ? `${subject}, ` : ''}${joinList(facts, lang)}.`
+}
+
 function names(ids: string[], lang: Lang): string {
-  const list = ids.map((id) => getScheme(id)?.shortName[lang]).filter(Boolean) as string[]
-  if (list.length <= 1) return list.join('')
-  const last = list.pop()
-  return `${list.join(', ')} ${lang === 'hi' ? 'और' : 'and'} ${last}`
+  return joinList(ids.map((id) => getScheme(id)?.shortName[lang]).filter(Boolean) as string[], lang)
+}
+
+/** "Good news! I found 5 schemes for you: …". Shared by the chat and the Results screen. */
+export function resultsText(eligible: string[], check: string[], relation: Relation | undefined, lang: Lang, seed = ''): string {
+  const hi = lang === 'hi'
+  const w = whom(relation, lang)
+  const out: string[] = []
+  if (eligible.length) {
+    const good = vary(seed, hi ? ['अच्छी खबर!', 'बढ़िया!'] : ['Good news!', 'Great!'])
+    out.push(hi
+      ? `${good} ${forWhom(relation, lang)} ${eligible.length} ${eligible.length === 1 ? 'योजना मिल रही है' : 'योजनाएं मिल रही हैं'}: ${names(eligible, lang)}।`
+      : `${good} I found ${eligible.length} ${eligible.length === 1 ? 'scheme' : 'schemes'} for ${w}: ${names(eligible, lang)}.`)
+  }
+  if (check.length) {
+    out.push(eligible.length
+      ? hi ? `${check.length} और में बस एक बात पक्की करनी है।` : `${check.length} more ${check.length === 1 ? 'needs' : 'need'} just one thing checked.`
+      : hi ? `${check.length} योजनाओं में बस एक बात पक्की करनी है: ${names(check, lang)}।` : `${check.length} ${check.length === 1 ? 'scheme needs' : 'schemes need'} just one thing checked: ${names(check, lang)}.`)
+  }
+  if (!eligible.length && !check.length) {
+    out.push(hi
+      ? 'अभी मेरी सूची में कोई योजना फ़िट नहीं हो रही। अपनी उम्र, काम या राज्य बताइए, मैं फिर से देखती हूँ।'
+      : 'Nothing in my list fits yet. Tell me your age, your work or your state and I will look again.')
+  }
+  return out.join(' ')
+}
+
+const ORD_HI = ['पहली', 'दूसरी', 'तीसरी', 'चौथी', 'पाँचवीं', 'छठी', 'सातवीं', 'आठवीं', 'नौवीं', 'दसवीं']
+const ORD_EN = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth']
+
+/** One scheme, read out: what you get, the papers, or where to apply. */
+function schemeText(talk: SchemeTalk, lang: Lang): string {
+  const s = getScheme(talk.id)
+  if (!s) return ''
+  const hi = lang === 'hi'
+  const name = s.shortName[lang]
+  const nextOffer = talk.index + 1 < talk.total
+    ? hi ? 'अगली योजना सुनेंगे?' : 'Shall I tell you about the next one?'
+    : hi ? 'यह आख़िरी योजना थी। कुछ और पूछना हो तो बोलिए, या “बस” कहिए।' : 'That was the last one. Ask me anything else, or say “bye”.'
+
+  switch (talk.part) {
+    case 'summary': {
+      const ord = hi ? (ORD_HI[talk.index] ?? `${talk.index + 1}वीं`) : (ORD_EN[talk.index] ?? `number ${talk.index + 1}`)
+      const out = [hi ? `${ord} योजना है ${name}। ${stripEnd(s.benefit.hi)}।` : `The ${ord} one is ${name}. ${stripEnd(s.benefit.en)}.`]
+      const confirm = s.rules.filter((r) => talk.confirm?.includes(r.field)).map((r) => ruleLabel(r, lang))
+      if (confirm.length) {
+        out.push(hi ? `बस यह पक्का करना होगा: ${joinList(confirm, lang)}।` : `Just confirm this: ${joinList(confirm, lang).toLowerCase()}.`)
+      }
+      out.push(hi ? 'इसके कागज़ों के बारे में बताऊँ?' : 'Shall I tell you the documents you need?')
+      return out.join(' ')
+    }
+    case 'documents': {
+      const docs = s.documents.map((d) => d[lang])
+      return hi
+        ? `${name} के लिए ये कागज़ तैयार रखिए: ${joinList(docs, lang)}। आवेदन कैसे करना है, बताऊँ?`
+        : `For ${name}, keep these ready: ${joinList(docs, lang)}. Shall I tell you how to apply?`
+    }
+    case 'apply': {
+      const host = new URL(s.apply.url).hostname.replace(/^www\./, '')
+      return hi
+        ? `आवेदन ऑनलाइन ${host} पर कर सकते हैं, या सीधे यहाँ जाकर: ${stripEnd(s.apply.offline.hi)}। आवेदन मुफ़्त है, किसी एजेंट को पैसे मत दीजिए। ${nextOffer}`
+        : `You can apply online at ${host}, or in person at: ${stripEnd(s.apply.offline.en)}. Applying is free, so never pay an agent. ${nextOffer}`
+    }
+    case 'saved':
+      return hi ? `${name} सेव कर दी। यह “योजनाएं” में मिल जाएगी। ${nextOffer}` : `Saved ${name}. You will find it under Schemes. ${nextOffer}`
+  }
 }
 
 /** Render a structured reply as one message, in the chosen language. */
 export function renderReply(reply: BotReply, lang: Lang): string {
   const hi = lang === 'hi'
   const out: string[] = []
-  const w = whom(reply.relation, lang)
+  const seed = JSON.stringify(reply)
 
   if (reply.privacy) {
     out.push(hi
       ? 'कृपया आधार नंबर, OTP या बैंक की जानकारी न बताएं। उसकी कोई ज़रूरत नहीं है और हमने उसे सेव नहीं किया।'
       : 'Please do not share your Aadhaar number, OTP or bank details. They are not needed and were not saved.')
   }
-  if (reply.newPerson) out.push(hi ? `ठीक है, अब ${forWhom(reply.relation, lang)} देखते हैं।` : `Okay, now looking for ${w}.`)
-  if (reply.didntCatch) out.push(hi ? 'माफ़ कीजिए, यह समझ नहीं आया।' : 'Sorry, I did not catch that.')
-  if (reply.learned) {
-    const chips = chipFields(reply.learned)
-      .map((f) => fieldChip(f, reply.learned!, lang))
-      .filter(Boolean)
-    if (chips.length) out.push(hi ? `मैंने समझा: ${chips.join(', ')}।` : `I understood: ${chips.join(', ')}.`)
-  }
-  if (reply.notUnderstood) {
+  if (reply.bye) {
     out.push(hi
-      ? `मुझे कोई नई जानकारी समझ नहीं आई। ऐसे बोलकर देखें: “${EXAMPLES.hi[0]}”।`
-      : `I did not catch any details. Try saying: “${EXAMPLES.en[0]}”.`)
+      ? 'धन्यवाद! आपकी योजनाएं “योजनाएं” में सेव हैं। जब चाहें फिर बात कीजिए। नमस्ते!'
+      : 'Thank you! Your schemes are kept under Schemes. Talk to me any time. Goodbye!')
   }
-  if (reply.question) out.push(questionText(reply.question, reply.relation, lang))
+  if (reply.restart) {
+    out.push(hi
+      ? 'ठीक है, नए सिरे से शुरू करते हैं। किसके लिए योजना देखनी है, अपने लिए या परिवार में किसी के लिए?'
+      : 'Sure, let us start fresh. Who are we looking for: you, or someone in your family?')
+  }
+  if (reply.switchLang) {
+    out.push(hi ? 'ठीक है, अब मैं हिंदी में बात करूँगी।' : 'Sure, I will speak in English now.')
+    if (!reply.question) out.push(hi ? 'बताइए, मैं आपकी क्या मदद करूँ?' : 'Tell me, how can I help?')
+  }
+  if (reply.repeat) out.push(hi ? 'ज़रूर, फिर से बताती हूँ।' : 'Sure, here it is again.')
+  if (reply.show) out.push(hi ? 'ये रहीं सारी योजनाएं, स्क्रीन पर देखिए।' : 'Here are all the schemes on the screen.')
+  if (reply.newPerson) out.push(hi ? `ठीक है, अब ${forWhom(reply.relation, lang)} देखते हैं।` : `Okay, now let us look for ${whom(reply.relation, lang)}.`)
+  if (reply.didntCatch) {
+    out.push(vary(seed, hi ? ['माफ़ कीजिए, यह ठीक से समझ नहीं पाई।', 'माफ़ कीजिए, यह पकड़ नहीं पाई।'] : ['Sorry, I did not quite catch that.', 'Sorry, I missed that.']))
+  }
+
+  const ack = acknowledge(reply, lang, seed)
+  if (ack) out.push(ack)
+
+  if (reply.notUnderstood) {
+    out.push(vary(seed, hi ? ['माफ़ कीजिए, यह समझ नहीं पाई।', 'हम्म, यह मैं समझ नहीं पाई।'] : ['Sorry, I did not understand that.', 'Hmm, I did not get that.']))
+    out.push(reply.hint === 'tour'
+      ? hi ? 'आप बोल सकते हैं: “अगली”, “कागज़”, “आवेदन कैसे करें”, “सेव करो” या “बस”।' : 'You can say: “next”, “documents”, “how to apply”, “save” or “bye”.'
+      : hi ? 'ऐसे बोलकर देखिए: “मैं बिहार से हूँ, मज़दूरी करता हूँ”।' : 'Try saying something like: “I am a farmer from Bihar”.')
+  }
+
+  if (reply.question) {
+    const lead = reply.learned && !reply.answered ? vary(`${seed}q`, hi ? ['बस एक बात और।', 'एक बात और बताइए।'] : ['Just one more thing.', 'One more question.']) : ''
+    out.push(`${lead} ${questionText(reply.question, reply.relation, lang)}`.trim())
+  }
+
   if (reply.results) {
     const { eligible, check } = reply.results
-    if (eligible.length) {
-      out.push(hi
-        ? `${forWhom(reply.relation, lang)} ${eligible.length} योजनाएं मिलीं: ${names(eligible, lang)}।`
-        : `I found ${eligible.length} ${eligible.length === 1 ? 'scheme' : 'schemes'} for ${w}: ${names(eligible, lang)}.`)
-    }
-    if (check.length) {
-      out.push(hi
-        ? `${check.length} और योजनाओं में एक बात जांचनी है।`
-        : `${check.length} more ${check.length === 1 ? 'needs' : 'need'} one thing checked.`)
-    }
-    if (eligible.length || check.length) {
-      out.push(hi ? 'पूरी जानकारी के लिए “योजनाएं देखें” दबाएं।' : 'Tap “See schemes” for the details.')
-    } else {
-      out.push(STRINGS[lang].noMatchBody)
-    }
+    out.push(resultsText(eligible, check, reply.relation, lang, seed))
+    if (eligible.length + check.length) out.push(hi ? 'पहली योजना के बारे में बताऊँ?' : 'Shall I tell you about the first one?')
+  }
+
+  if (reply.scheme) out.push(schemeText(reply.scheme, lang))
+  if (reply.tourEnd) {
+    out.push(hi
+      ? 'बस, ये सारी योजनाएं थीं। किसी और के लिए देखना हो तो बताइए, या “बस” बोलकर बात खत्म कीजिए।'
+      : 'That is all of them. Tell me about someone else to search again, or say “bye” to finish.')
+  }
+  if (reply.declined) {
+    out.push(hi
+      ? 'ठीक है। सारी योजनाएं स्क्रीन पर हैं। कुछ और पूछना हो तो बोलिए, या “बस” कहिए।'
+      : 'Okay. All the schemes are on the screen. Ask me anything else, or say “bye”.')
   }
   return out.join(' ')
 }

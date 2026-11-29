@@ -38,6 +38,9 @@ export async function installFakeSpeech(page: Page, heard: string[] = [], opts: 
               const text = w.__heard.shift()
               if (text === undefined) {
                 this.onerror?.({ error: 'no-speech' })
+              } else if (text.startsWith('!')) {
+                // "!not-allowed" etc. simulates a recognition error, such as a blocked microphone.
+                this.onerror?.({ error: text.slice(1) })
               } else {
                 const result = Object.assign([{ transcript: text }], { isFinal: true })
                 this.onresult?.({ resultIndex: 0, results: { length: 1, 0: result } })

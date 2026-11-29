@@ -8,7 +8,7 @@ import { SchemeList } from '../components/SchemeRow'
 import { Button, LinkButton, Section, TrustNote } from '../components/ui'
 import { summarize } from '../engine/eligibility'
 import { formatRupees } from '../engine/text'
-import { forWhom, renderReply } from '../i18n'
+import { forWhom, resultsText } from '../i18n'
 import { href } from '../router'
 import { useStore } from '../state/store'
 import { speak } from '../voice/speech'
@@ -54,10 +54,7 @@ export function Results() {
   if (sum.covers > 0) stats.push({ value: String(sum.covers), label: t.covers(sum.covers) })
 
   const readAloud = () =>
-    speak(
-      renderReply({ relation: profile.relation, results: { eligible: eligible.map((m) => m.scheme.id), check: check.map((m) => m.scheme.id) } }, lang),
-      lang,
-    )
+    speak(resultsText(eligible.map((m) => m.scheme.id), check.map((m) => m.scheme.id), profile.relation, lang), lang)
 
   return (
     <>

@@ -74,6 +74,7 @@ export function useSpeechRecognition(lang: Lang, { onFinal, onError }: Recogniti
     if (!Ctor) return fail('unsupported')
     stopSpeaking() // never listen to ourselves
     recRef.current?.abort()
+    listenCue() // "your turn": a soft chime and a tiny buzz
 
     const rec = new Ctor()
     rec.lang = LOCALE[lang]
@@ -143,25 +144,73 @@ export function useSpeechRecognition(lang: Lang, { onFinal, onError }: Recogniti
   }
 }
 
+// ── "Your turn" cue ────────────────────────────────────────────────────────
+
+let audio: AudioContext | null = null
+
+/**
+ * Two soft rising notes and a 30 ms buzz when the mic opens, so people know
+ * when to speak without reading the screen. Quiet, short and never fatal.
+ */
+export function listenCue(): void {
+  try {
+    navigator.vibrate?.(30)
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctx) return
+    audio ??= new Ctx()
+    const ctx = audio
+    if (ctx.state === 'suspended') void ctx.resume()
+    const now = ctx.currentTime
+    for (const [i, freq] of [660, 880].entries()) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = freq
+      const t0 = now + i * 0.09
+      gain.gain.setValueAtTime(0, t0)
+      gain.gain.linearRampToValueAtTime(0.07, t0 + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(t0)
+      osc.stop(t0 + 0.18)
+    }
+  } catch {
+    // No audio output is fine: the screen still says "Listening".
+  }
+}
+
 // ── Speech synthesis ───────────────────────────────────────────────────────
 
 let speaking = false
+/** Which sentence of which message is being read, for live captions. */
+let progress: { key: string; index: number } | null = null
 const listeners = new Set<() => void>()
+const notify = () => listeners.forEach((l) => l())
 function setSpeaking(v: boolean) {
   speaking = v
-  listeners.forEach((l) => l())
+  if (!v) progress = null
+  notify()
+}
+function setProgress(key: string | undefined, index: number) {
+  progress = key ? { key, index } : null
+  notify()
+}
+
+const subscribe = (cb: () => void) => {
+  listeners.add(cb)
+  return () => {
+    listeners.delete(cb)
+  }
+}
+
+/** The sentence being read aloud right now, so the chat can highlight it. */
+export function useSpeechProgress(): { key: string; index: number } | null {
+  return useSyncExternalStore(subscribe, () => progress, () => null)
 }
 
 /** Re-renders when the app starts or stops reading aloud. */
 export function useSpeaking(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb)
-      return () => listeners.delete(cb)
-    },
-    () => speaking,
-    () => false,
-  )
+  return useSyncExternalStore(subscribe, () => speaking, () => false)
 }
 
 // ── Choosing a friendly voice ──────────────────────────────────────────────
@@ -242,8 +291,9 @@ let generation = 0
  * Read text aloud. `onDone` fires once when reading finishes, even when the
  * browser has no voice or never fires `onend` (keeps call mode moving).
  * It does not fire if reading is stopped by stopSpeaking() or a newer speak().
+ * `key` names what is being read (a chat message id) for live captions.
  */
-export function speak(text: string, lang: Lang, onDone?: () => void): void {
+export function speak(text: string, lang: Lang, onDone?: () => void, key?: string): void {
   stopSpeaking()
   const mine = ++generation
   const done = () => {
@@ -266,6 +316,9 @@ export function speak(text: string, lang: Lang, onDone?: () => void): void {
     if (voice) u.voice = voice
     u.rate = RATE[settings.rate]
     u.pitch = 1.05 // a touch brighter and warmer
+    u.onstart = () => {
+      if (mine === generation) setProgress(key, i)
+    }
     if (i === parts.length - 1) {
       u.onend = done
       u.onerror = done
@@ -273,8 +326,19 @@ export function speak(text: string, lang: Lang, onDone?: () => void): void {
     synth.speak(u)
   })
   setSpeaking(true)
-  // Safety net: about 90 ms per character (more when slow) plus slack.
-  endTimer = setTimeout(done, 1500 + text.length * (settings.rate === 'slow' ? 115 : 90))
+  setProgress(key, 0)
+  // Safety net for engines that never fire onend: about 90 ms per character
+  // (more when slow) plus slack. If the browser says it is still talking,
+  // wait a little longer, so the mic never opens over our own voice.
+  let extensions = 0
+  const check = () => {
+    if (mine !== generation) return
+    if (synth.speaking && extensions < 30) {
+      extensions++
+      endTimer = setTimeout(check, 1000)
+    } else done()
+  }
+  endTimer = setTimeout(check, 1500 + text.length * (settings.rate === 'slow' ? 115 : 90))
 }
 
 export function stopSpeaking(): void {

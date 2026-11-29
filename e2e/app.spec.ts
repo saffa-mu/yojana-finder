@@ -35,12 +35,11 @@ test.describe('voice: speaking to Sahayika', () => {
   test('farmer scenario spoken in Hindi, answered by a female voice', async ({ page }) => {
     await installFakeSpeech(page, ['मैं हरियाणा का किसान हूँ, मेरे पास दो एकड़ ज़मीन है', 'पैंतालीस साल'])
     await page.goto('/')
+    // One tap: after that she asks, listens and answers on her own.
     await page.getByRole('button', { name: MIC }).click()
     await expect(page.getByText('आपकी उम्र कितनी है?')).toBeVisible()
     expect(await page.evaluate(() => (window as unknown as { __recLang: string }).__recLang)).toBe('hi-IN')
-
-    await page.getByRole('button', { name: MIC }).click()
-    await expect(page.getByText(/आपके लिए 5 योजनाएं मिलीं/)).toBeVisible()
+    await expect(page.getByText(/आपके लिए 5 योजनाएं मिल रही हैं/)).toBeVisible()
 
     const last = (await spoken(page)).at(-1)!
     expect(last.lang).toBe('hi-IN')
@@ -57,10 +56,83 @@ test.describe('voice: speaking to Sahayika', () => {
     await page.goto('/')
     await toEnglish(page)
     await page.getByRole('button', { name: MIC }).click()
-    await expect(page.getByText(/I understood: Woman, Pregnant/)).toBeVisible()
+    await expect(page.getByText(/expecting a first baby/)).toBeVisible()
     const last = (await spoken(page)).at(-1)!
     expect(last.lang).toBe('en-IN')
     expect(last.voice).toMatch(/Neerja/)
+  })
+
+  test('one tap, then the whole journey by voice: results, details, documents, saving, goodbye', async ({ page }) => {
+    await installFakeSpeech(page, [
+      'मैं हरियाणा का किसान हूँ, मेरे पास दो एकड़ ज़मीन है',
+      '45',
+      'हाँ',
+      'कागज़ बताओ',
+      'सेव करो',
+      'बस',
+    ])
+    await page.goto('/')
+    await page.getByRole('button', { name: MIC }).click()
+
+    await expect(page.getByText(/पहली योजना है पीएम किसान/)).toBeVisible()
+    await expect(page.getByText(/पीएम किसान के लिए ये कागज़ तैयार रखिए/)).toBeVisible()
+    await expect(page.getByText(/पीएम किसान सेव कर दी/)).toBeVisible()
+    await expect(page.getByText(/जब चाहें फिर बात कीजिए/)).toBeVisible()
+    // "बस" ends the conversation: the mic is idle again, and nothing more is heard.
+    await expect(page.getByRole('button', { name: MIC })).toHaveAttribute('aria-pressed', 'false')
+    expect(await page.evaluate(() => (window as unknown as { __heard: string[] }).__heard)).toEqual([])
+
+    // The scheme saved by voice is really saved.
+    await page.goto('/#/scheme/pm-kisan')
+    await expect(page.getByRole('button', { name: 'सेव हो गया' })).toBeVisible()
+  })
+
+  test('she greets aloud before listening, and the newest reply is captioned', async ({ page }) => {
+    await installFakeSpeech(page, ['मैं पहली बार माँ बनने वाली हूँ'])
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'नमस्ते! मैं सहायिका हूँ।' })).toBeVisible()
+    await page.getByRole('button', { name: MIC }).click()
+    await expect(page.getByText(/समझ गई। पहली बार माँ बनने वाली/)).toBeVisible()
+    const said = await spoken(page)
+    expect(said[0].text).toMatch(/^नमस्ते/) // greeting first, then she listens
+  })
+
+  test('switches language by voice in the middle of a question and carries on', async ({ page }) => {
+    await installFakeSpeech(page, ['मैं हरियाणा का किसान हूँ, मेरे पास दो एकड़ ज़मीन है', 'English mein baat karo', '45'])
+    await page.goto('/')
+    await page.getByRole('button', { name: MIC }).click()
+    await expect(page.getByText(/Sure, I will speak in English now\. How old are you\?/)).toBeVisible()
+    await expect(page.getByText(/I found 5 schemes for you/)).toBeVisible()
+    expect(await page.evaluate(() => (window as unknown as { __recLang: string }).__recLang)).toBe('en-IN')
+    await expect(page.getByRole('button', { name: 'हिंदी में बदलें' })).toBeVisible()
+  })
+
+  test('"दिखाओ" opens the list of schemes by voice', async ({ page }) => {
+    await installFakeSpeech(page, ['मेरी माँ 72 साल की हैं, रोहतक हरियाणा में रहती हैं, कोई आमदनी नहीं', 'दिखाओ'])
+    await page.goto('/')
+    await page.getByRole('button', { name: MIC }).click()
+    await expect(page).toHaveURL(/#\/results$/, { timeout: 15_000 })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('आपकी माँ के लिए योजनाएं')
+  })
+
+  test('a blocked microphone falls back to typing with a clear message', async ({ page }) => {
+    await installFakeSpeech(page, ['!not-allowed'])
+    await page.goto('/')
+    await page.getByRole('button', { name: MIC }).click()
+    await expect(page.getByText(/माइक की अनुमति बंद है/)).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'लिखकर बताएं' })).toBeVisible()
+  })
+
+  test('a reload in the middle of the conversation keeps your place', async ({ page }) => {
+    await installFakeSpeech(page)
+    await page.goto('/')
+    await typeLine(page, 'मैं हरियाणा का किसान हूँ, मेरे पास दो एकड़ ज़मीन है')
+    await typeLine(page, '45')
+    await typeLine(page, 'हाँ')
+    await expect(page.getByText(/पहली योजना है पीएम किसान/)).toBeVisible()
+    await page.reload()
+    await typeLine(page, 'कागज़')
+    await expect(page.getByText(/पीएम किसान के लिए ये कागज़ तैयार रखिए/)).toBeVisible()
   })
 
   test('says so when nothing was heard', async ({ page }) => {
@@ -222,7 +294,7 @@ test('without speech input the app falls back to typing and examples', async ({ 
   await page.getByRole('button', { name: MIC }).click()
   await expect(page.getByText(/इस ब्राउज़र में बोलकर बताने की सुविधा नहीं है/)).toBeVisible()
   await page.getByRole('button', { name: /मैं पहली बार माँ बनने वाली हूँ/ }).click()
-  await expect(page.getByText(/मैंने समझा: महिला, गर्भवती/)).toBeVisible()
+  await expect(page.getByText(/समझ गई। पहली बार माँ बनने वाली/)).toBeVisible()
 })
 
 test('layout fits the screen and the trust note is on every screen', async ({ page }) => {

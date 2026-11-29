@@ -229,5 +229,96 @@ describe('replies', () => {
     expect(hiText).toContain('पीएम किसान')
     expect(enText).toContain('PM-KISAN')
     expect(enText).toMatch(/I found \d+ schemes for you/)
+    expect(hiText).toMatch(/आपके लिए \d+ योजनाएं मिल रही हैं/)
+  })
+
+  it('acknowledges in plain words, not as a list of form fields', () => {
+    const first = respond(INITIAL_CONVO, EXAMPLES.en[0])
+    const text = renderReply(first.reply, 'en')
+    expect(text).toContain('a farmer in Haryana')
+    expect(text).toContain('2 acres of land')
+    expect(text).not.toMatch(/Land:|I understood:/)
+    expect(text.trim().endsWith('How old are you?')).toBe(true)
+  })
+
+  it('never asks the person to tap anything', () => {
+    const { last } = talk(EXAMPLES.hi[0], '45')
+    expect(renderReply(last.reply, 'en')).not.toMatch(/tap/i)
+    expect(renderReply(last.reply, 'hi')).not.toContain('दबाएं')
+  })
+})
+
+describe('voice navigation after the results', () => {
+  const afterResults = () => talk(EXAMPLES.hi[0], '45').state
+
+  it('offers the first scheme, then walks summary → documents → how to apply → next on "haan"', () => {
+    let state = afterResults()
+    expect(state.tour).toEqual({ at: -1, part: 'offer' })
+    const parts: string[] = []
+    for (let i = 0; i < 4; i++) {
+      const turn = respond(state, 'haan')
+      state = turn.state
+      parts.push(`${turn.reply.scheme?.id}:${turn.reply.scheme?.part}`)
+    }
+    expect(parts).toEqual(['pm-kisan:summary', 'pm-kisan:documents', 'pm-kisan:apply', 'pmfby:summary'])
+  })
+
+  it('understands next, documents, how to apply, a scheme by name and by position', () => {
+    const state = afterResults()
+    expect(respond(state, 'agli').reply.scheme).toMatchObject({ id: 'pm-kisan', part: 'summary' })
+    expect(respond(state, 'kagaz batao').reply.scheme).toMatchObject({ id: 'pm-kisan', part: 'documents' })
+    expect(respond(state, 'apply kaise karein').reply.scheme).toMatchObject({ part: 'apply' })
+    expect(respond(state, 'fasal bima ke baare mein batao').reply.scheme).toMatchObject({ id: 'pmfby', part: 'summary' })
+    expect(respond(state, 'teesri wali').reply.scheme).toMatchObject({ id: 'kcc' })
+  })
+
+  it('says when every scheme has been covered', () => {
+    let state = afterResults()
+    let turn = respond(state, 'agli')
+    for (let i = 0; i < 10 && !turn.reply.tourEnd; i++) {
+      state = turn.state
+      turn = respond(state, 'next')
+    }
+    expect(turn.reply.tourEnd).toBe(true)
+  })
+
+  it('handles bye, repeat, show, restart, save and no in Hindi, Hinglish and English', () => {
+    const state = afterResults()
+    expect(respond(state, 'bas').reply.bye).toBe(true)
+    expect(respond(state, 'thank you bye').reply.bye).toBe(true)
+    expect(respond(state, 'फिर से बोलो').reply.repeat).toBe(true)
+    expect(respond(state, 'dikhao').reply.show).toBe(true)
+    expect(respond(state, 'nahi').reply.declined).toBe(true)
+    expect(respond(state, 'save karo').reply.scheme).toMatchObject({ id: 'pm-kisan', part: 'saved' })
+    const restart = respond(state, 'kisi aur ke liye dekhna hai')
+    expect(restart.reply.restart).toBe(true)
+    expect(restart.state.profile).toEqual({})
+  })
+
+  it('still treats new facts as facts, not commands', () => {
+    const turn = respond(afterResults(), 'mere paas ration card hai')
+    expect(turn.state.profile.hasRationCard).toBe(true)
+    expect(turn.reply.scheme).toBeUndefined()
+  })
+
+  it('lets the person say bye in the middle of a question', () => {
+    const first = respond(INITIAL_CONVO, EXAMPLES.en[0])
+    expect(first.state.pending).toBe('age')
+    expect(respond(first.state, 'bye').reply.bye).toBe(true)
+  })
+
+  it('switches language by voice and re-asks the open question', () => {
+    const first = respond(INITIAL_CONVO, EXAMPLES.hi[0])
+    const toEn = respond(first.state, 'English mein baat karo')
+    expect(toEn.reply).toMatchObject({ switchLang: 'en', question: 'age' })
+    expect(renderReply(toEn.reply, 'en')).toContain('How old are you?')
+    expect(respond(afterResults(), 'हिंदी में बोलो').reply.switchLang).toBe('hi')
+    expect(respond(afterResults(), 'इंग्लिश में बताओ').reply.switchLang).toBe('en')
+  })
+
+  it('gives command hints when it does not understand during the tour', () => {
+    const turn = respond(afterResults(), 'hmm')
+    expect(turn.reply).toMatchObject({ notUnderstood: true, hint: 'tour' })
+    expect(renderReply(turn.reply, 'en')).toContain('“next”')
   })
 })

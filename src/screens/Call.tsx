@@ -8,21 +8,16 @@ import { ArrowLeft, Mic, Phone, PhoneOff } from 'lucide-react'
 import { LogoMark } from '../components/icons'
 import { greeting, questionText, renderReply } from '../i18n'
 import { redactSecrets } from '../engine/parser'
-import { normalize, phraseRegex } from '../engine/text'
-import { href } from '../router'
+import { href, navigate } from '../router'
 import { useStore } from '../state/store'
 import { speak, stopSpeaking, useSpeechRecognition, type MicError } from '../voice/speech'
 
 type Phase = 'idle' | 'speaking' | 'listening' | 'thinking' | 'paused' | 'ended'
 
-const BYE = phraseRegex(['bye', 'goodbye', 'bye bye', 'end call', 'stop', 'band karo', 'bas', 'khatam', 'बाय', 'अलविदा', 'बंद करो', 'बस', 'खत्म'])
-const isBye = (text: string) => {
-  BYE.lastIndex = 0
-  return BYE.test(normalize(text))
-}
-
 export function Call() {
   const { state, t, say, grouped } = useStore()
+  // The latest values, read from the speech callbacks.
+  const lastTextRef = useRef('')
   const { lang } = state
   const [phase, setPhase] = useState<Phase>('idle')
   const [lastText, setLastText] = useState('')
@@ -33,14 +28,16 @@ export function Call() {
 
   /** Say something, then either listen again or end the call. */
   const talk = useCallback(
-    (text: string, then: 'listen' | 'end') => {
+    (text: string, then: 'listen' | 'end' | 'results') => {
+      lastTextRef.current = text
       setLastText(text)
       setPhase('speaking')
       speak(text, lang, () => {
         if (!active.current) return
-        if (then === 'end') {
+        if (then !== 'listen') {
           active.current = false
           setPhase('ended')
+          if (then === 'results') navigate({ name: 'results' })
         } else {
           listenRef.current()
         }
@@ -54,12 +51,15 @@ export function Call() {
       if (!active.current) return
       misses.current = 0
       setHeard(redactSecrets(text))
-      if (isBye(text)) return talk(t.callBye, 'end')
       setPhase('thinking')
+      // Same engine as the chat: "bas" ends the call, "phir se bolo" repeats, "dikhao" opens the list.
       const reply = say(text)
-      talk(renderReply(reply, lang), 'listen')
+      const spoken = renderReply(reply, lang)
+      if (reply.bye) return talk(spoken, 'end')
+      if (reply.show) return talk(spoken, 'results')
+      talk(reply.repeat ? `${spoken} ${lastTextRef.current}` : spoken, 'listen')
     },
-    [lang, say, t.callBye, talk],
+    [lang, say, talk],
   )
 
   const onError = useCallback(

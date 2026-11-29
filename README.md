@@ -79,7 +79,8 @@ at any time: the whole conversation re-renders in the new language.
 
 | Screen | What it does |
 | --- | --- |
-| **Talk** | Chat bubbles, example sentences as chips, and a large turmeric **बोलिए (Speak)** mic with live transcript. Text box fallback. |
+| **Talk** | A hands-free conversation. Tap the turmeric **बोलिए (Speak)** mic once: Sahayika greets you aloud, a soft chime says “your turn”, and from then on she listens, answers and listens again by herself. The sentence she is reading is highlighted (live captions), the scheme she is describing appears as a card, and a status line shows whose turn it is. Tap the mic to interrupt or pause. Typing and example cards still work. |
+| **Voice commands** | After the results everything works by voice, in Hindi, Hinglish or English: “हाँ” (next step), “अगली”, “कागज़”, “आवेदन कैसे करें”, a scheme’s name or position (“तीसरी वाली”), “सेव करो”, “फिर से बोलो”, “दिखाओ”, “किसी और के लिए”, “English mein baat karo”, and “बस” to finish. |
 | **What I understood** | Every fact picked up (state, work, age, land, income, pregnancy…) as an editable chip. Tap to correct or remove; add a missed detail. |
 | **Schemes** | Totals of yearly cash and insurance covers. **Likely eligible** (green) and **Check one thing** (amber, naming the unknown condition). Each row: category icon, plain-language title, official name, and why it matched. |
 | **Scheme detail** | Eligibility marked against what you said, a tickable documents checklist, how to apply online (official link) and in person (CSC, bank, Anganwadi, panchayat), Read aloud, Save, Share on WhatsApp. |
@@ -209,13 +210,15 @@ npm run e2e       # end-to-end tests in a real browser (phone + desktop)
 `npx playwright install chromium` once and set `PW_CHANNEL=chromium` (or
 `chrome`) to use another browser.
 
-### End-to-end tests (Playwright, 22 tests × phone and desktop = 44 runs)
+### End-to-end tests (Playwright, 28 tests × phone and desktop = 56 runs)
 
 They run against the real production build. Voice is exercised through a
 scripted Web Speech API ([`e2e/fake-speech.ts`](e2e/fake-speech.ts)), so the
 mic, the female reading voice and call mode are tested without a microphone:
 
-* Speaking the farmer story in Hindi, answering the age question, and getting 5 schemes read aloud by **Google हिन्दी** (chosen over a male voice).
+* Speaking the farmer story in Hindi, answering the age question, and getting 5 schemes read aloud by **Google हिन्दी** (chosen over a male voice), all from one mic tap.
+* One tap, then the whole journey by voice: results → scheme details → documents → “सेव करो” (really saved) → “बस” ends the conversation.
+* She greets aloud before listening; switching to English by voice mid-question re-asks it in English and moves recognition to en-IN; “दिखाओ” opens the list; a blocked microphone falls back to typing; a reload mid-conversation keeps your place.
 * English replies read by **Neerja**; "nothing heard" handling.
 * All four demo stories by example card (English) and typed (Hindi), checked against the expected **Likely eligible** and **Check one thing** lists.
 * Editing a chip (age 45 → 72) changes the results.
@@ -228,7 +231,7 @@ mic, the female reading voice and call mode are tested without a microphone:
 * Layout: no horizontal scrolling at 360px, trust note on every screen, every control ≥ 44px tall.
 * **Accessibility: axe-core WCAG 2.1 AA scan of every screen, zero serious or critical issues.**
 
-### Unit and component tests (Vitest + Testing Library, 45 tests)
+### Unit and component tests (Vitest + Testing Library, 55 tests)
 
 * All four demo scenarios in Devanagari Hindi, Hinglish and English, end to end through the conversation engine.
 * Parser edge cases: negation (“ration card nahi hai”), durations not read as ages (“5 saal se”), number words, Indian number formats.

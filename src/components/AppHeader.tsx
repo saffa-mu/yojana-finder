@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Languages, SlidersHorizontal } from 'lucide-react'
+import { ClipboardCheck, Languages, LayoutList, MessageCircleMore, SlidersHorizontal, type LucideIcon } from 'lucide-react'
 import { href, type Route } from '../router'
 import { useStore } from '../state/store'
 import { stopSpeaking } from '../voice/speech'
@@ -31,10 +31,23 @@ export function AppHeader({ route }: { route: Route }) {
   const { t, grouped, state } = useStore()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const found = grouped.eligible.length + grouped.check.length
-  const tabs: Array<{ route: Route; label: string; count?: number; active: boolean }> = [
-    { route: { name: 'home' }, label: t.tabTalk, active: route.name === 'home' },
-    { route: { name: 'results' }, label: t.tabSchemes, count: found, active: route.name === 'results' || route.name === 'scheme' },
-    { route: { name: 'applications' }, label: t.tabApplied, count: state.applications.length, active: route.name === 'applications' },
+  // Every tab has a picture as well as a word, for people who read slowly.
+  const tabs: Array<{ route: Route; label: string; icon: LucideIcon; count?: number; active: boolean }> = [
+    { route: { name: 'home' }, label: t.tabTalk, icon: MessageCircleMore, active: route.name === 'home' },
+    {
+      route: { name: 'results' },
+      label: t.tabSchemes,
+      icon: LayoutList,
+      count: found,
+      active: route.name === 'results' || route.name === 'scheme',
+    },
+    {
+      route: { name: 'applications' },
+      label: t.tabApplied,
+      icon: ClipboardCheck,
+      count: state.applications.length,
+      active: route.name === 'applications',
+    },
   ]
 
   return (
@@ -70,6 +83,7 @@ export function AppHeader({ route }: { route: Route }) {
               tab.active ? 'border-turmeric text-brand' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
+            <tab.icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={tab.active ? 2.4 : 2} />
             {tab.label}
             {tab.count ? (
               <span className={`rounded-full px-2 text-sm font-bold ${tab.active ? 'bg-brand text-white' : 'bg-brand-soft text-brand'}`}>
